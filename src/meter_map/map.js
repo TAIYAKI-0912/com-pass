@@ -5,7 +5,7 @@
   var CAPACITY_PER_STAFF = 5;
 
   var SVG_WIDTH = 380;
-  var SVG_HEIGHT = 472;
+  var SVG_HEIGHT = 420;
 
   // 3Dアイソメトリック投影設定
   var OVERVIEW_COS = 0.866;
@@ -15,7 +15,7 @@
   var OVERVIEW_D = 86;
   var OVERVIEW_SLAB_H = 8;
 
-  // 3Fのみ幅・奥行きを均等に拡張し、5F〜8Fと中心軸を揃えたまま3学科スペースを確保
+  // 3Fのみ幅・奥行きを均等に拡張し、5F〜7Fと中心軸を揃えたまま3学科スペースを確保
   var FLOOR3_W = 180;
   var FLOOR3_D = 114;
   var FLOOR3_BOX_H = 17;
@@ -23,11 +23,10 @@
   var FLOOR3_ROOM_DV = 92;
 
   var FLOOR_Y = {
-    f8: 22,
-    f7: 80,
-    f6: 170,
-    f5: 260,
-    f3: 350,
+    f7: 26,
+    f6: 116,
+    f5: 206,
+    f3: 296,
   };
 
   // 全フロア共通のグレー配色（学科色・混雑色と競合させない）
@@ -99,10 +98,10 @@
       id: 'cg',
       name: 'CG学科',
       shortName: 'CG',
-      tagline: '7F・8Fの2フロアで極める3DCG・映像VFXの世界',
+      tagline: '7Fのスタジオで極める3DCG・映像VFXの世界',
       description:
-        '7Fのモデリングスタジオと8Fの映像・VFXスタジオの2フロア構成。キャラクター造形からライティング、モーションキャプチャまで本格設備で学べます。',
-      building: '7F・8F',
+        '7Fのスタジオで3DCG制作から映像・VFXまで体験できます。キャラクター造形からライティング、モーションキャプチャまで本格設備で学べます。',
+      building: '7F',
       color: '#F68333',
       staffCount: 4,
       currentCount: 7,
@@ -603,7 +602,6 @@
     var cfg5 = makeCfg(FLOOR_Y.f5);
     var cfg6 = makeCfg(FLOOR_Y.f6);
     var cfg7 = makeCfg(FLOOR_Y.f7);
-    var cfg8 = makeCfg(FLOOR_Y.f8);
 
     // グラデーション定義
     var defs = svgEl('defs');
@@ -884,127 +882,51 @@
     }
     svg.appendChild(floor6G);
 
-    // --- 7F・8F: CG学科 ---
+    // --- 7F: CG学科 ---
+    var floor7G = svgEl('g');
+    appendSlab(floor7G, cfg7, FLOOR_SLAB_COLORS);
     if (cg) {
       var cgInfo = getCongestionInfo(cg);
-      var cgAttending = state.activeDepartmentId === cg.id;
-      var cgSpanCenter = isoProject(cfg8, 108, 80, -4);
+      var cgCenter = isoProject(cfg7, 76, 48, 18);
 
-      var cgG = makeInteractiveGroup(
-        '7F・8F ' + cg.name + ' ' + cgInfo.label + ' ' + cg.currentCount + '/' + cgInfo.capacity + '名 詳細を見る',
+      var cgBtnG = makeInteractiveGroup(
+        '7F ' + cg.name + ' ' + cgInfo.label + ' ' + cg.currentCount + '/' + cgInfo.capacity + '名 詳細を見る',
         function () {
           handleDepartmentSelect(cg);
         },
-        'iso-interactive-group',
       );
-      var cgSlab7G = svgEl('g', { 'pointer-events': 'none' });
-      appendSlab(cgSlab7G, cfg7, FLOOR_SLAB_COLORS);
-      cgG.appendChild(cgSlab7G);
-
-      var cgRoom7G = svgEl('g', { class: 'iso-lift-part' });
-      appendCongestionBox(cgRoom7G, cfg7, 10, 16, 132, 64, 16, cgInfo, cgAttending);
-      cgG.appendChild(cgRoom7G);
-
-      var cgSlab8G = svgEl('g', { 'pointer-events': 'none' });
-      appendSlab(cgSlab8G, cfg8, FLOOR_SLAB_COLORS);
-      cgG.appendChild(cgSlab8G);
-
-      var cgRoom8G = svgEl('g', { class: 'iso-lift-part' });
-      appendCongestionBox(cgRoom8G, cfg8, 10, 16, 132, 64, 15, cgInfo, cgAttending);
-      // 7F・8FにまたがるCG学科ラベルカード
-      appendWideDeptLabelCard(cgRoom8G, cgSpanCenter, cg, cgInfo, {
+      appendCongestionBox(
+        cgBtnG,
+        cfg7,
+        10,
+        16,
+        132,
+        64,
+        18,
+        cgInfo,
+        state.activeDepartmentId === cg.id,
+      );
+      appendWideDeptLabelCard(cgBtnG, cgCenter, cg, cgInfo, {
         dotDx: -22.5,
         titleDx: 3,
         titleSize: 12,
       });
-      cgG.appendChild(cgRoom8G);
-
-      svg.appendChild(cgG);
+      floor7G.appendChild(cgBtnG);
     }
+    svg.appendChild(floor7G);
 
     // --- 左側フロアガイド ---
     var guideG = svgEl('g');
-    var lc8 = isoProject(cfg8, 0, OVERVIEW_D, 0);
     var lc7 = isoProject(cfg7, 0, OVERVIEW_D, 0);
     var lc6 = isoProject(cfg6, 0, OVERVIEW_D, 0);
     var lc5 = isoProject(cfg5, 0, OVERVIEW_D, 0);
     var lc3 = isoProject(cfg3, 0, FLOOR3_D, 0);
 
-    var mid78 = (lc8[1] + lc7[1]) / 2;
-    var bracketG = svgEl('g');
-    bracketG.appendChild(
-      svgEl('path', {
-        d:
-          'M ' +
-          (lc8[0] - 4) +
-          ' ' +
-          lc8[1] +
-          ' L 84 ' +
-          lc8[1] +
-          ' L 84 ' +
-          lc7[1] +
-          ' L ' +
-          (lc7[0] - 4) +
-          ' ' +
-          lc7[1],
-        fill: 'none',
-        stroke: FLOOR_GUIDE_COLORS.strokeColor,
-        'stroke-width': 1.8,
-        'stroke-linejoin': 'round',
-      }),
+    appendLeftFloorLabel(
+      guideG,
+      lc7,
+      Object.assign({ floorText: '7F', subText: 'CG学科' }, FLOOR_GUIDE_COLORS),
     );
-    bracketG.appendChild(
-      svgEl('line', {
-        x1: 76,
-        y1: mid78,
-        x2: 84,
-        y2: mid78,
-        stroke: FLOOR_GUIDE_COLORS.strokeColor,
-        'stroke-width': 1.8,
-      }),
-    );
-    bracketG.appendChild(
-      svgEl('rect', {
-        x: 8,
-        y: mid78 - 17,
-        width: 68,
-        height: 34,
-        rx: 10,
-        fill: FLOOR_GUIDE_COLORS.fillColor,
-        stroke: FLOOR_GUIDE_COLORS.strokeColor,
-        'stroke-width': 1.8,
-      }),
-    );
-    bracketG.appendChild(
-      svgEl(
-        'text',
-        {
-          x: 42,
-          y: mid78 - 0.5,
-          'text-anchor': 'middle',
-          'font-size': 14,
-          'font-weight': 800,
-          fill: FLOOR_GUIDE_COLORS.titleColor,
-        },
-        '7・8F',
-      ),
-    );
-    bracketG.appendChild(
-      svgEl(
-        'text',
-        {
-          x: 42,
-          y: mid78 + 11.5,
-          'text-anchor': 'middle',
-          'font-size': 8,
-          'font-weight': 700,
-          fill: FLOOR_GUIDE_COLORS.subColor,
-        },
-        'CG学科',
-      ),
-    );
-    guideG.appendChild(bracketG);
-
     appendLeftFloorLabel(
       guideG,
       lc6,
@@ -1129,12 +1051,6 @@
         '」の詳細画面への遷移は未実装です（map.js の CampusMap.onSelectDepartment で差し替え可能）',
       );
     },
-    // 下部ナビタップ時のフック（実環境では各タブのページ遷移に差し替え可能）
-    onNavigateTab: function (tabId) {
-      if (tabId !== 'map') {
-        alert('「' + tabId + '」画面への遷移フック（map.js の CampusMap.onNavigateTab で差し替え可能）');
-      }
-    },
   };
 
   window.CampusMap = api;
@@ -1161,15 +1077,6 @@
       if (event.key === 'Escape') {
         closeCafeModal();
       }
-    });
-
-    document.querySelectorAll('.nav-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var tabId = btn.getAttribute('data-tab');
-        if (tabId && typeof api.onNavigateTab === 'function') {
-          api.onNavigateTab(tabId);
-        }
-      });
     });
   }
 

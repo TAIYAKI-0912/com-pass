@@ -193,20 +193,22 @@ body {
 }
 
 .legend-items {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
   align-items: center;
-  gap: 4px 8px;
+  justify-items: start;
+  gap: 4px 12px;
   font-size: 10px;
   font-weight: 600;
   color: var(--text-sub);
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
 }
 
 .legend-item {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
@@ -215,6 +217,7 @@ body {
   height: 8px;
   border-radius: 9999px;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .dot-low {
@@ -284,27 +287,6 @@ body {
   transform: translateY(-4px);
   filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.14));
   outline: none;
-}
-
-.iso-interactive-group {
-  cursor: pointer;
-  outline: none;
-}
-
-.iso-interactive-group:focus {
-  outline: none;
-}
-
-.iso-lift-part {
-  transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 200ms ease;
-}
-
-.iso-interactive-group:hover .iso-lift-part,
-.iso-interactive-group:focus-visible .iso-lift-part {
-  transform: translateY(-4px);
-  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.14));
 }
 
 .iso-attending-pulse {
@@ -445,71 +427,6 @@ body {
   color: #78350f;
 }
 
-/* 下部ナビゲーション */
-.bottom-nav {
-  flex-shrink: 0;
-  width: 100%;
-  z-index: 30;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(8px);
-  border-top: 1px solid #e2e8f0;
-  padding: 4px 6px;
-  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
-}
-
-.nav-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-}
-
-.nav-btn {
-  width: 100%;
-  border: none;
-  background: transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 6px 4px;
-  border-radius: 12px;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.nav-btn:hover {
-  color: #1e293b;
-  background: #f8fafc;
-}
-
-.nav-btn.is-active {
-  background: var(--indigo-soft);
-  color: var(--indigo);
-  font-weight: 700;
-}
-
-.nav-btn svg {
-  width: 20px;
-  height: 20px;
-  stroke-width: 1.9;
-}
-
-.nav-btn.is-active svg {
-  stroke-width: 2.4;
-}
-
-.nav-btn span {
-  font-size: 10px;
-  line-height: 1.2;
-}
-
 /* モーダル共通 */
 .modal-backdrop {
   position: absolute;
@@ -594,15 +511,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
 
-  .iso-interactive,
-  .iso-lift-part {
+  .iso-interactive {
     transition: none;
   }
 
   .iso-interactive:hover,
-  .iso-interactive:focus-visible,
-  .iso-interactive-group:hover .iso-lift-part,
-  .iso-interactive-group:focus-visible .iso-lift-part {
+  .iso-interactive:focus-visible {
     transform: none;
   }
 
