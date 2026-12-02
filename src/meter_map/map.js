@@ -138,27 +138,10 @@
   function getCongestionInfo(dept) {
     var capacity = getCapacity(dept);
     var current = Math.max(0, Number(dept.currentCount) || 0);
-
-    if (capacity <= 0 || current >= capacity) {
-      return {
-        capacity: capacity,
-        percentage: 100,
-        level: 'full',
-        label: '満員',
-        stroke: '#7E22CE',
-        badgeBg: '#7E22CE',
-        textColor: '#6B21A8',
-        pillBg: '#FAF5FF',
-        pillBorder: '#E9D5FF',
-        isoTop: '#F3E8FF',
-        isoTopHighlight: '#FAF5FF',
-        isoLeft: '#D8B4FE',
-        isoRight: '#A855F7',
-      };
-    }
-
-    var ratio = current / capacity;
-    var percentage = Math.min(99, Math.max(0, Math.round(ratio * 100)));
+    var percentage =
+      capacity <= 0 || current >= capacity
+        ? 100
+        : Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
 
     if (percentage >= 90) {
       return {
@@ -166,15 +149,15 @@
         percentage: percentage,
         level: 'crowded',
         label: '混雑',
-        stroke: '#DC2626',
-        badgeBg: '#DC2626',
-        textColor: '#991B1B',
-        pillBg: '#FFF1F2',
-        pillBorder: '#FECDD3',
-        isoTop: '#FFE4E6',
-        isoTopHighlight: '#FFF1F2',
-        isoLeft: '#FDA4AF',
-        isoRight: '#F43F5E',
+        stroke: '#EF4444',
+        badgeBg: '#EF4444',
+        textColor: '#B91C1C',
+        pillBg: '#FEF2F2',
+        pillBorder: '#FECACA',
+        isoTop: '#FEF2F2',
+        isoTopHighlight: '#FFF7F7',
+        isoLeft: '#FECACA',
+        isoRight: '#F87171',
       };
     }
 
@@ -184,15 +167,15 @@
         percentage: percentage,
         level: 'moderate',
         label: 'やや混雑',
-        stroke: '#D97706',
-        badgeBg: '#D97706',
-        textColor: '#92400E',
-        pillBg: '#FFFBEB',
-        pillBorder: '#FDE68A',
-        isoTop: '#FEF3C7',
-        isoTopHighlight: '#FFFBEB',
-        isoLeft: '#FCD34D',
-        isoRight: '#F59E0B',
+        stroke: '#CA8A04',
+        badgeBg: '#D99B06',
+        textColor: '#A16207',
+        pillBg: '#FEFCE8',
+        pillBorder: '#FEF08A',
+        isoTop: '#FEF9C3',
+        isoTopHighlight: '#FEFCE8',
+        isoLeft: '#FDE047',
+        isoRight: '#EAB308',
       };
     }
 
@@ -201,15 +184,15 @@
       percentage: percentage,
       level: 'low',
       label: '空き',
-      stroke: '#16A34A',
-      badgeBg: '#16A34A',
-      textColor: '#166534',
-      pillBg: '#ECFDF5',
-      pillBorder: '#A7F3D0',
-      isoTop: '#DCFCE7',
-      isoTopHighlight: '#F0FDF4',
-      isoLeft: '#86EFAC',
-      isoRight: '#4ADE80',
+      stroke: '#22C55E',
+      badgeBg: '#22C55E',
+      textColor: '#15803D',
+      pillBg: '#F0FDF4',
+      pillBorder: '#BBF7D0',
+      isoTop: '#ECFDF5',
+      isoTopHighlight: '#F7FEF9',
+      isoLeft: '#BBF7D0',
+      isoRight: '#86EFAC',
     };
   }
 
@@ -515,18 +498,10 @@
       }),
     );
     parent.appendChild(
-      svgEl('circle', {
-        cx: center[0] + opt.dotDx,
-        cy: center[1] - 7.7,
-        r: 3.6,
-        fill: dept.color,
-      }),
-    );
-    parent.appendChild(
       svgEl(
         'text',
         {
-          x: center[0] + opt.titleDx,
+          x: center[0],
           y: center[1] - 3.5,
           'text-anchor': 'middle',
           'font-size': opt.titleSize || 12,
@@ -655,9 +630,9 @@
     );
 
     [
-      { dept: it, u: 6, du: 52, shortLabel: 'IT', dotDx: -10.5, textDx: 4 },
-      { dept: cad, u: 64, du: 52, shortLabel: 'CAD', dotDx: -14.5, textDx: 3.5 },
-      { dept: web, u: 122, du: 52, shortLabel: 'WEB', dotDx: -15.5, textDx: 3.5 },
+      { dept: it, u: 6, du: 52, shortLabel: 'IT' },
+      { dept: cad, u: 64, du: 52, shortLabel: 'CAD' },
+      { dept: web, u: 122, du: 52, shortLabel: 'WEB' },
     ].forEach(function (room) {
       if (!room.dept) return;
       var dept = room.dept;
@@ -716,18 +691,10 @@
         }),
       );
       g.appendChild(
-        svgEl('circle', {
-          cx: cardX + room.dotDx,
-          cy: cardY - 6,
-          r: 2.8,
-          fill: dept.color,
-        }),
-      );
-      g.appendChild(
         svgEl(
           'text',
           {
-            x: cardX + room.textDx,
+            x: cardX,
             y: cardY - 2.5,
             'text-anchor': 'middle',
             'font-size': 10,
@@ -874,8 +841,6 @@
         state.activeDepartmentId === game.id,
       );
       appendWideDeptLabelCard(gameBtnG, gameCenter, game, gameInfo, {
-        dotDx: -31,
-        titleDx: 4,
         titleSize: 11.5,
       });
       floor6G.appendChild(gameBtnG);
@@ -907,8 +872,6 @@
         state.activeDepartmentId === cg.id,
       );
       appendWideDeptLabelCard(cgBtnG, cgCenter, cg, cgInfo, {
-        dotDx: -22.5,
-        titleDx: 3,
         titleSize: 12,
       });
       floor7G.appendChild(cgBtnG);
