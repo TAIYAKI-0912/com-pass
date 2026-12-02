@@ -2,7 +2,8 @@
   'use strict';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var CAPACITY_PER_STAFF = 5;
+  var GAKKA_COLLECTION = 'gakka';
+  var TARGET_DEPT_IDS = { cad: true, cg: true, game: true, it: true, web: true };
 
   var WHEEL_CX = 160;
   var WHEEL_CY = 160;
@@ -11,67 +12,52 @@
   var SPIN_DURATION_MS = 4050;
   var REDUCED_SPIN_DURATION_MS = 150;
 
-  // 初期データ（Firebase 等から取得したデータで CampusRoulette.updateDepartments() により差し替え可能）
+  // 学科マスタ（人数・定員は Firestore の gakka コレクションから取得）
   var DEFAULT_DEPARTMENTS = [
     {
       id: 'it',
       name: 'IT学科',
       shortName: 'IT',
-      tagline: 'AI・Web・ネットワークで次世代システムを構築',
-      description:
-        '生成AIの活用からモダンWeb開発、クラウドやネットワーク・セキュリティまで、現場で通用するITエンジニアの技術を実践的に体験できます。',
       building: '3F',
       color: '#522E90',
-      staffCount: 4,
-      currentCount: 16,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'cad',
       name: 'CAD学科',
       shortName: 'CAD',
-      tagline: '精密な3D設計とものづくりのプロフェッショナルへ',
-      description:
-        '建築・機械分野で使われるプロ仕様のCADソフトと3Dプリンタを使い、アイデアを正確な図面と立体造形へ落とし込む面白さを体感できます。',
       building: '3F',
       color: '#4DB858',
-      staffCount: 3,
-      currentCount: 5,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'web',
       name: 'WEBデザイン学科',
       shortName: 'WEBデザイン',
-      tagline: '伝わるUI/UXと魅せるビジュアルでデジタルを彩る',
-      description:
-        'スマホアプリのUI設計からWebサイトの配色・レイアウト・動きの演出まで、ユーザー体験を重視した実践的なデザイン制作を体験できます。',
       building: '3F',
       color: '#2EB2B4',
-      staffCount: 3,
-      currentCount: 15,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'game',
       name: 'ゲーム学科',
       shortName: 'ゲーム',
-      tagline: '遊び心を形にするゲーム開発＆企画スタジオ',
-      description:
-        'ゲームエンジンを使ったアクション実装から、プレイヤーを夢中にさせる企画・レベルデザインまで、ゲーム制作の裏側をまるごと体験できます。',
       building: '6F',
       color: '#4169B1',
-      staffCount: 4,
-      currentCount: 14,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'cg',
       name: 'CG学科',
       shortName: 'CG',
-      tagline: '7Fのスタジオで極める3DCG・映像VFXの世界',
-      description:
-        '7Fのスタジオで3DCG制作から映像・VFXまで体験できます。キャラクター造形からライティング、モーションキャプチャまで本格設備で学べます。',
       building: '7F',
       color: '#F68333',
-      staffCount: 4,
-      currentCount: 7,
+      capacity: 0,
+      currentCount: 0,
     },
   ];
 
@@ -83,26 +69,26 @@
     rotation: 0,
     isSpinning: false,
     selectedDepartmentId: null,
-    pendingWheelRender: false,
   };
 
   var spinTimerId = null;
 
   // --- 混雑度計算（meter_map と共通） ---
   function getCapacity(dept) {
-    if (typeof dept.capacity === 'number') {
-      return Math.max(0, dept.capacity);
-    }
-    return Math.max(0, Number(dept.staffCount) || 0) * CAPACITY_PER_STAFF;
+    return Math.max(0, Number(dept.capacity) || 0);
   }
 
   function getCongestionInfo(dept) {
     var capacity = getCapacity(dept);
     var current = Math.max(0, Number(dept.currentCount) || 0);
-    var percentage =
-      capacity <= 0 || current >= capacity
-        ? 100
-        : Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
+    var percentage;
+    if (capacity <= 0) {
+      percentage = current > 0 ? 100 : 0;
+    } else if (current >= capacity) {
+      percentage = 100;
+    } else {
+      percentage = Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
+    }
 
     if (percentage >= 90) {
       return {
@@ -540,53 +526,91 @@
       state.selectedDepartmentId = pickedDept.id;
       spinTimerId = null;
 
-      if (state.pendingWheelRender) {
-        state.pendingWheelRender = false;
-        renderWheel();
-      }
       renderResultCard();
       renderSpinButton();
     }, duration);
   }
 
-  // --- 外部連携用公開API（Firebase onSnapshot 等から呼び出し可能） ---
+  // --- 外部連携用公開API ---
   var api = {
-    updateDepartments: function (nextDepartments) {
-      if (!Array.isArray(nextDepartments)) return;
-      state.departments = nextDepartments.map(function (d) {
-        return Object.assign({}, d);
-      });
-      if (state.isSpinning) {
-        state.pendingWheelRender = true;
-        renderAll(false);
-      } else {
-        renderAll(true);
-      }
-    },
     setActiveDepartment: function (departmentId) {
       state.activeDepartmentId = departmentId || null;
       renderHeader();
-    },
-    getDepartments: function () {
-      return state.departments.map(function (d) {
-        return Object.assign({}, d);
-      });
     },
     spin: spin,
     // 実環境ではここを学科詳細ページへの遷移処理に差し替え可能
     onSelectDepartment: function (dept) {
       alert(
         '「' +
-          dept.name +
-          '」の詳細画面への遷移は未実装です（roulette.js の CampusRoulette.onSelectDepartment で差し替え可能）',
+        dept.name +
+        '」の詳細画面への遷移は未実装です（roulette.js の CampusRoulette.onSelectDepartment で差し替え可能）',
       );
     },
   };
 
   window.CampusRoulette = api;
 
+  var unsubscribeFirestore = null;
+
+  function toNonNegativeNumber(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var num = Number(value);
+    if (!Number.isFinite(num)) return null;
+    return Math.max(0, num);
+  }
+
+  function applyFirestoreCounts(countsById) {
+    var hasChanges = false;
+    state.departments = state.departments.map(function (dept) {
+      var entry = countsById[dept.id];
+      if (!entry) return dept;
+      var updated = Object.assign({}, dept);
+      if (entry.count !== null && updated.currentCount !== entry.count) {
+        updated.currentCount = entry.count;
+        hasChanges = true;
+      }
+      if (entry.capa !== null && updated.capacity !== entry.capa) {
+        updated.capacity = entry.capa;
+        hasChanges = true;
+      }
+      return updated;
+    });
+    if (hasChanges) {
+      renderHeader();
+      renderResultCard();
+    }
+  }
+
+  function subscribeFirestore() {
+    var db = window.firebaseDb;
+    if (!db || typeof db.collection !== 'function') {
+      console.warn('Firestore が初期化されていないため 0/0 で表示します。');
+      return;
+    }
+
+    unsubscribeFirestore = db.collection(GAKKA_COLLECTION).onSnapshot(
+      function (snapshot) {
+        var countsById = {};
+        snapshot.forEach(function (doc) {
+          if (!TARGET_DEPT_IDS[doc.id]) return;
+          var data = doc.data();
+          if (!data) return;
+          countsById[doc.id] = {
+            count: toNonNegativeNumber(data.count),
+            capa: toNonNegativeNumber(data.capa),
+          };
+        });
+        applyFirestoreCounts(countsById);
+      },
+      function (error) {
+        console.error('Firestore からのデータ取得に失敗しました:', error);
+      },
+    );
+  }
+
   function init() {
     renderAll(true);
+    subscribeFirestore();
 
     var spinBtn = document.getElementById('spin-btn');
     if (spinBtn) {
@@ -597,6 +621,10 @@
       if (spinTimerId !== null) {
         window.clearTimeout(spinTimerId);
         spinTimerId = null;
+      }
+      if (typeof unsubscribeFirestore === 'function') {
+        unsubscribeFirestore();
+        unsubscribeFirestore = null;
       }
     });
   }
