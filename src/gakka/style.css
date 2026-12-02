@@ -1,0 +1,739 @@
+:root {
+  --primary: #4f3cf5;
+  --primary-hover: #3f2ce0;
+  --finish-color: #f40057;
+  --finish-hover: #d8004d;
+  --bg-page: #f3f5fb;
+  --bg-card: #ffffff;
+  --bg-soft: #eef1f8;
+  --text-main: #111827;
+  --text-sub: #4b5563;
+  --text-muted: #6b7280;
+  --border: #e2e8f0;
+  --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+  --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.08);
+  --accent-color: #4169B1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.45;
+  min-height: 100dvh;
+}
+
+/* 一覧・学科詳細・受講中表示時は外側スクロールを固定 */
+body.detail-locked,
+body.list-locked {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+body.detail-locked .app-shell,
+body.list-locked .app-shell {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background-color: var(--bg-page);
+  padding-bottom: 84px;
+}
+
+/* Top Header */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(243, 245, 251, 0.92);
+  backdrop-filter: blur(8px);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #5b46f6, #3d28d8);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(79, 60, 245, 0.25);
+}
+
+.brand-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.header-active-badge {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.container {
+  padding: 0 16px;
+}
+
+body.detail-locked .container:not(.hidden) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 78px;
+}
+
+body.list-locked #list-view:not(.hidden) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 8px;
+}
+
+/* Section Banner (List View) */
+.selection-banner {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 18px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.selection-banner h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.selection-hint {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Department Cards (一覧の学科カード：赤枠内のみスクロール) */
+.dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+body.list-locked .dept-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 6px 12px 2px;
+  scrollbar-gutter: stable;
+}
+
+body.list-locked .dept-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+body.list-locked .dept-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body.list-locked .dept-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.dept-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 11px 16px 11px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dept-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.dept-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 5px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--card-accent);
+}
+
+.dept-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dept-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dept-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dept-name {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.floor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-soft);
+  border: 1px solid #cbd5e1;
+  color: var(--text-sub);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.status-badge {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+/* 59%以下：緑 */
+.status-open {
+  background: #dcfce7;
+  border-color: #4ade80;
+  color: #15803d;
+}
+
+/* 60〜89%：黄 */
+.status-crowded {
+  background: #fef3c7;
+  border-color: #fbbf24;
+  color: #b45309;
+}
+
+/* 90〜99%：赤 */
+.status-busy {
+  background: #ffe4e6;
+  border-color: #fb7185;
+  color: #be123c;
+}
+
+/* 100%：紫 */
+.status-full {
+  background: #ede9fe;
+  border-color: #a78bfa;
+  color: #6d28d9;
+}
+
+.dept-short-desc {
+  font-size: 0.92rem;
+  color: var(--text-sub);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dept-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 5px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.capacity-meta {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+/* Detail View */
+.detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.back-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.back-btn:hover {
+  background: #f8fafc;
+}
+
+.detail-meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 学科詳細カード（高さを低く調整しつつ文字サイズを拡大） */
+.detail-info-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 13px 16px 12px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.detail-info-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-color: var(--accent-color);
+}
+
+.detail-dept-name {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--text-main);
+  margin-bottom: 3px;
+}
+
+.detail-catchphrase {
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--accent-color);
+  margin-bottom: 6px;
+}
+
+.detail-description {
+  font-size: 0.92rem;
+  line-height: 1.42;
+  color: var(--text-sub);
+  margin-bottom: 10px;
+}
+
+.staff-capacity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.staff-label {
+  color: var(--accent-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.capacity-detail-num {
+  color: var(--text-main);
+}
+
+.capacity-detail-num span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Active View (受講中画面) */
+.active-hero-card {
+  background-color: var(--accent-color);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  flex-shrink: 0;
+}
+
+.active-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.active-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.active-status-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.active-floor-pill {
+  background: rgba(0, 0, 0, 0.18);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.active-dept-title {
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+
+.active-subtext {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 10px;
+}
+
+.active-booth-box {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+
+.active-booth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.active-booth-label {
+  color: #ffffff;
+}
+
+.active-booth-count {
+  color: #ffffff;
+}
+
+.active-progress-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.active-progress-fill {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Lecture Section */
+body.detail-locked main:not(.hidden) > section:last-of-type {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lecture-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.lecture-heading {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lecture-count {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+/* 可変長スクロール形式の開催講座一覧 */
+.lecture-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 110px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+}
+
+.lecture-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lecture-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lecture-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+/* 講座カード（スリム化しつつ文字サイズを拡大） */
+.lecture-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 9px 14px;
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.lecture-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+}
+
+.lecture-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lecture-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent-color) 14%, #ffffff);
+  color: var(--accent-color);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.lecture-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.duration-pill {
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lecture-desc {
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--text-sub);
+  padding-left: 30px;
+}
+
+/* Fixed Bottom CTA */
+.bottom-cta-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 16px 14px;
+  background: linear-gradient(to top, rgba(243, 245, 251, 0.98) 65%, rgba(243, 245, 251, 0));
+  z-index: 30;
+}
+
+.bottom-cta-inner {
+  max-width: 648px;
+  margin: 0 auto;
+}
+
+.enroll-main-btn,
+.finish-main-btn {
+  width: 100%;
+  border: none;
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 13px 18px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.enroll-main-btn {
+  background: var(--primary);
+  box-shadow: 0 8px 20px rgba(79, 60, 245, 0.32);
+}
+
+.enroll-main-btn:hover {
+  background: var(--primary-hover);
+}
+
+.finish-main-btn {
+  background: var(--finish-color);
+  box-shadow: 0 8px 20px rgba(244, 0, 87, 0.28);
+}
+
+.finish-main-btn:hover {
+  background: var(--finish-hover);
+}
+
+.enroll-main-btn:active,
+.finish-main-btn:active {
+  transform: scale(0.99);
+}
+
+.stop-square {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  display: inline-block;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: #1e293b;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 50;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hidden {
+  display: none !important;
+}
