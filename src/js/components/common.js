@@ -1,5 +1,5 @@
 import { role } from '../data/campus.js';
-import { signOut, subscribeAuth } from '../auth/mockAuth.js';
+import { signOut, subscribeAuth, initializeAuth } from '../auth/mockAuth.js';
 import { getCongestion } from '../congestion.js';
 import { MAP_URL } from '../config.js';
 
@@ -34,14 +34,25 @@ export function toast(message) {
 }
 
 // 開発用の画面アクセス制御。実運用ではサーバー側でも検証する。
-export function setup(required) {
+export async function setup(required) {
+  try { await initializeAuth(); }
+  catch (error) {
+    console.error(error);
+    const main = $('#main');
+    main.replaceChildren(Object.assign(document.createElement('p'), {textContent:'認証の初期化に失敗しました。再読み込みしてFirebase設定を確認してください。'}));
+    main.hidden = false;
+    return false;
+  }
   const current = role();
   if (required && current !== required) {
     location.replace(required === 'admin' ? 'admin-login.html' : 'login.html');
     return false;
   }
   if (required) subscribeAuth(() => {
-    if (role() !== required) location.replace(required === 'admin' ? 'admin-login.html' : 'login.html');
+    if (role() !== required) {
+      $('#main').hidden = true;
+      location.replace(required === 'admin' ? 'admin-login.html' : 'login.html');
+    }
   });
   $('#main').hidden = false;
   $('#shell').classList.add('operations');
@@ -61,9 +72,9 @@ export function setup(required) {
       <a class="btn small" href="login.html">スタッフ</a>
       <a class="btn small" href="admin-login.html">管理者</a>
     `}</nav>`;
-  $('#logout')?.addEventListener('click', () => {
-    signOut();
-    location.href = loginUrl;
+  $('#logout')?.addEventListener('click', async () => {
+    try { await signOut(); location.href = loginUrl; }
+    catch (error) { toast('ログアウトに失敗しました。再試行してください。'); console.error(error); }
   });
   document.querySelectorAll('[data-map-link]').forEach(link => link.href = MAP_URL);
   return true;

@@ -3,7 +3,8 @@ import { setup,$,esc,toast } from '../components/common.js';
 import { readSession } from '../auth/mockAuth.js';
 import { readData,subscribeData,saveCourse,deleteCourse } from '../data/campus.js';
 import { mountCounts } from '../components/counts.js';
-if(setup('admin')) {
+async function main() {
+if(await setup('admin')) {
  $('#email').textContent=readSession().email;
  mountAdminManagement();
  const select=$('#department'), dialog=$('#course-dialog'), form=$('#course-form');let editing=null, editingDepartment=null;
@@ -18,3 +19,6 @@ if(setup('admin')) {
  form.addEventListener('submit',e=>{e.preventDefault();try{saveCourse(editingDepartment,{id:editing,title:form.elements.title.value,duration:form.elements.duration.value,description:form.elements.description.value});dialog.close();renderCourses();toast('講座を保存しました');}catch(err){$('#course-error').textContent=err.message;}});
  render();subscribeData(render);
 }
+
+}
+void main().catch(console.error);

@@ -180,11 +180,7 @@ const DEPARTMENTS = loadDepartmentsFromJson(DEPARTMENTS_JSON);
 // 以下は運営画面用の追加データ・ローカル保存処理。Firestore導入前の開発専用。
 // 認証情報は公開される仮の値。実際のパスワードは絶対に入れないこと。
 const STAFF_ROOM_CODE = "OC2026";
-const ADMIN_ACCOUNTS_JSON = JSON.stringify([
-  { email: "admin@school.jp", password: "pass" },
-  { email: "teacher@school.jp", password: "teacherpass" }
-]);
-const ADMIN_ACCOUNTS = JSON.parse(ADMIN_ACCOUNTS_JSON);
+
 const SURVEYS_JSON = JSON.stringify([
   { id: "survey-1", departmentId: "it", departmentName: "IT学科", rating: 5,
     comment: "説明が分かりやすく、プログラミングに興味がわきました。", submittedAt: "2026-11-27T00:30:00Z" },
@@ -267,7 +263,7 @@ const CampusMock = (() => {
     window.addEventListener("pageshow", () => notify(readData()));
   }
   return { STORAGE_KEY, readData, writeData, subscribe, saveDepartments, getCongestion,
-    staffRoomCode: STAFF_ROOM_CODE, adminAccounts: ADMIN_ACCOUNTS };
+    staffRoomCode: STAFF_ROOM_CODE };
 
 })();
 // ES Modulesと通常のscriptの両方から利用できる共通窓口。
