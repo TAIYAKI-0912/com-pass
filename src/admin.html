@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理者画面 | Com-Pass</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="data.js"></script>
+  <script type="module" src="js/pages/admin.js"></script>
+</head>
+<body data-page="admin">
+  <div class="shell" id="shell">
+    <header id="header" class="header"></header>
+    <main id="main" class="main" hidden>
+      <section class="card stack"><div><h2>管理者画面</h2><p class="muted" id="email"></p></div><div class="tabs" role="tablist"><button role="tab" data-tab="courses" aria-selected="true">講座管理</button><button role="tab" data-tab="counts" aria-selected="false">人数・定員</button><button role="tab" data-tab="surveys" aria-selected="false">アンケート</button><button role="tab" data-tab="room" aria-selected="false">ルームコード</button><button role="tab" data-tab="accounts" aria-selected="false">管理者管理</button></div></section>
+      <section id="courses" class="stack"><label class="card field">学科を選択<select id="department"></select></label><div class="card row between"><h3 id="course-heading">講座一覧</h3><button id="add-course" class="btn primary">＋ 講座を追加</button></div><div id="course-list" class="stack"></div></section>
+      <section id="counts" class="stack" hidden></section>
+      <section id="surveys" class="stack" hidden></section>
+      <section id="room" class="stack" hidden>
+        <article class="card stack"><h3>スタッフ用ルームコード</h3><output id="room-code" class="room-code"></output><label class="field">スタッフに配布するURL<input id="room-url" readonly></label><div class="row wrap"><button id="copy-room" class="btn">コードをコピー</button><button id="copy-url" class="btn">URLをコピー</button><button id="generate-room" class="btn primary">新しいコードを生成</button></div><p class="muted">新しいコードを生成すると旧コードと既存のスタッフログインは無効になります。</p></article>
+      </section>
+      <section id="accounts" class="stack" hidden>
+        <article class="card stack"><h3>管理者を追加</h3><form id="add-admin-form"><label class="field">メールアドレス<input name="email" type="email" required maxlength="254" autocomplete="off"></label><p class="muted">追加された管理者は初回ログイン時にパスワードを設定します。</p><p id="add-admin-error" class="error" role="alert"></p><button class="btn primary">＋ 管理者を追加</button></form></article>
+        <article class="card stack"><h3>管理者一覧</h3><div id="admin-list" class="stack"></div><p class="muted">最後の設定済み管理者は削除できません。</p></article>
+      </section>
+      <dialog id="delete-admin-dialog"><form id="delete-admin-form" class="stack"><h2 id="delete-admin-title"></h2><p id="delete-admin-email" class="account-email"></p><label class="field"><span id="delete-password-label"></span><input name="password" type="password" required autocomplete="off"></label><p id="delete-admin-error" class="error" role="alert"></p><div class="row"><button id="confirm-delete-admin" class="btn danger grow">実行</button><button id="cancel-delete-admin" type="button" class="btn">キャンセル</button></div></form></dialog>
+      <dialog id="course-dialog"><form id="course-form" class="stack"><h2 id="dialog-title">講座を追加</h2><label class="field">講座名<input name="title" required maxlength="120"></label><label class="field">所要時間<input name="duration" placeholder="30分" maxlength="40"></label><label class="field">講座の概要<textarea name="description" required rows="4" maxlength="2000"></textarea></label><p class="error" id="course-error" role="alert"></p><div class="row"><button class="btn primary grow">保存</button><button type="button" id="cancel-course" class="btn">キャンセル</button></div></form></dialog>
+
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

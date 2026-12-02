@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理者ログイン | Com-Pass</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="data.js"></script>
+  <script type="module" src="js/pages/admin-login.js"></script>
+</head>
+<body data-page="admin-login">
+  <div class="shell" id="shell">
+    <header id="header" class="header"></header>
+    <main id="main" class="main" hidden>
+      <section class="card auth-card stack"><div class="hero"><h2>管理者ログイン</h2><p>管理者アカウントでログイン</p></div><form id="login-form"><label class="field">メールアドレス<input name="email" type="email" required autocomplete="username"></label><div id="password-step" hidden><label class="field"><span id="password-label">パスワード</span><input name="password" type="password" autocomplete="current-password" disabled></label><label id="confirmation-field" class="field" hidden>パスワード（確認）<input name="confirmation" type="password" autocomplete="new-password" disabled></label><p id="setup-note" class="muted" hidden>初回ログインです。8文字以上のパスワードを設定してください。</p></div><p id="error" class="error" role="alert"></p><button id="login-submit" class="btn primary wide">次へ</button><button id="back-email" type="button" class="btn wide" hidden>メールアドレスを変更</button></form><a class="btn wide" href="login.html">スタッフログイン</a><a class="btn wide" href="map.html" data-map-link>マップへ戻る</a></section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

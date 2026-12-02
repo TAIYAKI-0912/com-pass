@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>スタッフ画面 | Com-Pass</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="data.js"></script>
+  <script type="module" src="js/pages/staff.js"></script>
+</head>
+<body data-page="staff">
+  <div class="shell" id="shell">
+    <header id="header" class="header"></header>
+    <main id="main" class="main" hidden>
+      <section class="card"><h2>スタッフ画面</h2><p class="muted">講座参加人数の調整</p></section>
+      <p class="note">現在の講座参加人数を実測値に合わせて調整してください。</p><div id="counts" class="stack"></div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
