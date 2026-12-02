@@ -18,30 +18,25 @@ function showToast(message) {
   }, 2400);
 }
 
-// 混雑率（%）に応じたステータスラベル・バッジクラス・ゲージ色を返す
-// 59%以下: 空き（緑）, 60〜89%: やや混雑（黄）, 90〜99%：混雑（赤）, 100%: 満員（紫）
+// 混雑率（%）に応じたステータスラベル・バッジクラス・ゲージ色を返す（三段階）
+// 49%以下: 空き（緑）, 50〜79%: やや混雑（黄）, 80%以上: 混雑（赤）
 function getCongestionInfo(current, max) {
   const percent = max > 0 ? Math.round((current / max) * 100) : 0;
+  const isFull = max > 0 && current >= max;
 
-  if (percent >= 100) {
+  if (percent >= 80) {
     return {
       percent,
-      label: "満員",
-      badgeClass: "status-full",
-      meterColor: "#8b5cf6"
-    };
-  }
-  if (percent >= 90) {
-    return {
-      percent,
+      isFull,
       label: "混雑",
       badgeClass: "status-busy",
       meterColor: "#f43f5e"
     };
   }
-  if (percent >= 60) {
+  if (percent >= 50) {
     return {
       percent,
+      isFull,
       label: "やや混雑",
       badgeClass: "status-crowded",
       meterColor: "#f59e0b"
@@ -49,6 +44,7 @@ function getCongestionInfo(current, max) {
   }
   return {
     percent,
+    isFull,
     label: "空き",
     badgeClass: "status-open",
     meterColor: "#10b981"
@@ -102,11 +98,11 @@ function renderListView() {
         <div class="dept-card-top">
           <div class="dept-title-group">
             <span class="dept-name">${dept.name}</span>
-            <span class="floor-pill">📍 ${dept.floor}</span>
+            <span class="floor-pill">${dept.floor}</span>
           </div>
           <span class="status-badge ${congestion.badgeClass}">${congestion.label}</span>
         </div>
-        <p class="dept-short-desc">${dept.shortDesc}</p>
+        <p class="dept-short-desc">${dept.catchphrase}</p>
         <div class="dept-card-bottom">
           <div class="progress-track">
             <div class="progress-fill" style="width: ${congestion.percent}%; background-color: ${congestion.meterColor};"></div>
@@ -131,7 +127,7 @@ function openDetail(deptId) {
   document.documentElement.style.setProperty("--accent-color", dept.accentColor);
   document.title = `${dept.name} | Com-Pass`;
 
-  document.getElementById("detail-floor").textContent = `📍 ${dept.floor}`;
+  document.getElementById("detail-floor").textContent = dept.floor;
 
   const statusEl = document.getElementById("detail-status");
   statusEl.textContent = congestion.label;
@@ -161,7 +157,7 @@ function openActiveSession(dept) {
   if (!dept) return;
   const congestion = getCongestionInfo(dept.current, dept.max);
 
-  if (congestion.percent >= 100) {
+  if (congestion.isFull) {
     showToast(`${dept.name}は現在満員です。スタッフへご相談ください`);
     return;
   }
@@ -171,7 +167,7 @@ function openActiveSession(dept) {
   document.documentElement.style.setProperty("--accent-color", dept.accentColor);
   document.title = `${dept.name}（受講中） | Com-Pass`;
 
-  document.getElementById("active-floor").textContent = `📍 ${dept.floor}`;
+  document.getElementById("active-floor").textContent = dept.floor;
   document.getElementById("active-dept-title").textContent = `${dept.name} を体験中`;
   document.getElementById("active-booth-count").textContent =
     `${dept.current} / ${dept.max}名 (${congestion.label})`;
