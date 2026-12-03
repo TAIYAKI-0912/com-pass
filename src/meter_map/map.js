@@ -6,7 +6,7 @@
   var TARGET_DEPT_IDS = { cad: true, cg: true, game: true, it: true, web: true };
 
   var SVG_WIDTH = 380;
-  var SVG_HEIGHT = 420;
+  var SVG_HEIGHT = 500;
 
   // 3Dアイソメトリック投影設定
   var OVERVIEW_COS = 0.866;
@@ -24,10 +24,10 @@
   var FLOOR3_ROOM_DV = 92;
 
   var FLOOR_Y = {
-    f7: 26,
-    f6: 116,
-    f5: 206,
-    f3: 296,
+    f7: 32,
+    f6: 147,
+    f5: 262,
+    f3: 377,
   };
 
   // 全フロア共通のグレー配色（学科色・混雑色と競合させない）
@@ -105,7 +105,6 @@
     departments: DEFAULT_DEPARTMENTS.map(function (d) {
       return Object.assign({}, d);
     }),
-    activeDepartmentId: null,
   };
 
   // --- 混雑度計算 ---
@@ -116,14 +115,29 @@
   function getCongestionInfo(dept) {
     var capacity = getCapacity(dept);
     var current = Math.max(0, Number(dept.currentCount) || 0);
-    var percentage;
-    if (capacity <= 0) {
-      percentage = current > 0 ? 100 : 0;
-    } else if (current >= capacity) {
-      percentage = 100;
-    } else {
-      percentage = Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
+
+    if (capacity <= 0 && current <= 0) {
+      return {
+        capacity: 0,
+        percentage: 0,
+        level: 'none',
+        label: '未取得',
+        stroke: '#94A3B8',
+        badgeBg: '#F8FAFC',
+        badgeBorder: '#CBD5E1',
+        badgeText: '#64748B',
+        textColor: '#64748B',
+        isoTop: '#F1F5F9',
+        isoTopHighlight: '#F8FAFC',
+        isoLeft: '#E2E8F0',
+        isoRight: '#CBD5E1',
+      };
     }
+
+    var percentage =
+      capacity <= 0 || current >= capacity
+        ? 100
+        : Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
 
     if (percentage >= 90) {
       return {
@@ -132,7 +146,9 @@
         level: 'crowded',
         label: '混雑',
         stroke: '#EF4444',
-        badgeBg: '#EF4444',
+        badgeBg: '#FFF5F5',
+        badgeBorder: '#F87171',
+        badgeText: '#B91C1C',
         textColor: '#B91C1C',
         isoTop: '#FEF2F2',
         isoTopHighlight: '#FFF7F7',
@@ -148,12 +164,14 @@
         level: 'moderate',
         label: 'やや混雑',
         stroke: '#CA8A04',
-        badgeBg: '#D99B06',
+        badgeBg: '#FEFCE8',
+        badgeBorder: '#EAB308',
+        badgeText: '#A16207',
         textColor: '#A16207',
         isoTop: '#FEF9C3',
         isoTopHighlight: '#FEFCE8',
-        isoLeft: '#FDE047',
-        isoRight: '#EAB308',
+        isoLeft: '#FEF08A',
+        isoRight: '#FACC15',
       };
     }
 
@@ -163,7 +181,9 @@
       level: 'low',
       label: '空き',
       stroke: '#22C55E',
-      badgeBg: '#22C55E',
+      badgeBg: '#F0FDF4',
+      badgeBorder: '#4ADE80',
+      badgeText: '#15803D',
       textColor: '#15803D',
       isoTop: '#ECFDF5',
       isoTopHighlight: '#F7FEF9',
@@ -301,7 +321,7 @@
     });
   }
 
-  function appendCongestionBox(parent, cfg, u, v, du, dv, h, info, isAttending) {
+  function appendCongestionBox(parent, cfg, u, v, du, dv, h, info) {
     var faces = getIsoBoxFaces(cfg, u, v, du, dv, 0, h);
     var inset = 2.5;
     var innerTop = getIsoQuad(
@@ -312,27 +332,13 @@
       dv - inset * 2,
       h,
     );
-    var strokeColor = isAttending ? '#059669' : info.stroke;
-    var sw = isAttending ? 1.8 : 1.3;
-
-    if (isAttending) {
-      parent.appendChild(
-        svgEl('polygon', {
-          points: getIsoQuad(cfg, u - 2.5, v - 2.5, du + 5, dv + 5, 0.5),
-          fill: 'none',
-          stroke: '#10B981',
-          'stroke-width': 2.5,
-          class: 'iso-attending-pulse',
-        }),
-      );
-    }
 
     parent.appendChild(
       svgEl('polygon', {
         points: faces.left,
         fill: info.isoLeft,
-        stroke: strokeColor,
-        'stroke-width': sw,
+        stroke: info.stroke,
+        'stroke-width': 1.3,
         'stroke-linejoin': 'round',
       }),
     );
@@ -340,8 +346,8 @@
       svgEl('polygon', {
         points: faces.right,
         fill: info.isoRight,
-        stroke: strokeColor,
-        'stroke-width': sw,
+        stroke: info.stroke,
+        'stroke-width': 1.3,
         'stroke-linejoin': 'round',
       }),
     );
@@ -349,8 +355,8 @@
       svgEl('polygon', {
         points: faces.top,
         fill: info.isoTop,
-        stroke: strokeColor,
-        'stroke-width': sw,
+        stroke: info.stroke,
+        'stroke-width': 1.3,
         'stroke-linejoin': 'round',
       }),
     );
@@ -509,6 +515,8 @@
         height: 13.5,
         rx: 6.75,
         fill: info.badgeBg,
+        stroke: info.badgeBorder,
+        'stroke-width': 1.2,
       }),
     );
     parent.appendChild(
@@ -520,7 +528,7 @@
           'text-anchor': 'middle',
           'font-size': 8,
           'font-weight': 700,
-          fill: '#FFFFFF',
+          fill: info.badgeText,
         },
         info.label,
       ),
@@ -553,32 +561,6 @@
     var cfg5 = makeCfg(FLOOR_Y.f5);
     var cfg6 = makeCfg(FLOOR_Y.f6);
     var cfg7 = makeCfg(FLOOR_Y.f7);
-
-    // グラデーション定義
-    var defs = svgEl('defs');
-    var bgGrad = svgEl('linearGradient', {
-      id: 'iso-bg-grad',
-      x1: 0,
-      y1: 0,
-      x2: 0,
-      y2: 1,
-    });
-    bgGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#F8FAFC' }));
-    bgGrad.appendChild(svgEl('stop', { offset: '45%', 'stop-color': '#F1F5F9' }));
-    bgGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#E2E8F0' }));
-    defs.appendChild(bgGrad);
-    svg.appendChild(defs);
-
-    // 背景
-    svg.appendChild(
-      svgEl('rect', {
-        x: 0,
-        y: 0,
-        width: SVG_WIDTH,
-        height: SVG_HEIGHT,
-        fill: 'url(#iso-bg-grad)',
-      }),
-    );
 
     // 地上影
     svg.appendChild(
@@ -613,7 +595,6 @@
       if (!room.dept) return;
       var dept = room.dept;
       var info = getCongestionInfo(dept);
-      var isAttending = state.activeDepartmentId === dept.id;
       var center = isoProject(
         cfg3,
         room.u + room.du / 2,
@@ -637,7 +618,6 @@
         FLOOR3_ROOM_DV,
         FLOOR3_BOX_H,
         info,
-        isAttending,
       );
 
       var cardX = center[0];
@@ -814,7 +794,6 @@
         64,
         18,
         gameInfo,
-        state.activeDepartmentId === game.id,
       );
       appendWideDeptLabelCard(gameBtnG, gameCenter, game, gameInfo, {
         titleSize: 11.5,
@@ -845,7 +824,6 @@
         64,
         18,
         cgInfo,
-        state.activeDepartmentId === cg.id,
       );
       appendWideDeptLabelCard(cgBtnG, cgCenter, cg, cgInfo, {
         titleSize: 12,
@@ -888,37 +866,18 @@
     svg.appendChild(guideG);
   }
 
-  function renderHeaderAndBadges() {
+  function renderHeader() {
     var totalCurrent = 0;
     var totalCapacity = 0;
-    var activeDept = null;
 
     state.departments.forEach(function (d) {
       totalCurrent += Math.max(0, Number(d.currentCount) || 0);
       totalCapacity += getCapacity(d);
-      if (d.id === state.activeDepartmentId) {
-        activeDept = d;
-      }
     });
 
     var totalEl = document.getElementById('total-count');
     if (totalEl) {
       totalEl.textContent = totalCurrent + '/' + totalCapacity + '名';
-    }
-
-    var attendingBadge = document.getElementById('attending-badge');
-    if (attendingBadge) {
-      attendingBadge.hidden = !activeDept;
-    }
-
-    var hintPill = document.getElementById('hint-attending-pill');
-    if (hintPill) {
-      if (activeDept) {
-        hintPill.textContent = '● ' + activeDept.shortName + ' 受講中';
-        hintPill.hidden = false;
-      } else {
-        hintPill.hidden = true;
-      }
     }
   }
 
@@ -961,15 +920,11 @@
 
   function renderAll() {
     renderFloorMap();
-    renderHeaderAndBadges();
+    renderHeader();
   }
 
   // --- 外部連携用公開API ---
   var api = {
-    setActiveDepartment: function (departmentId) {
-      state.activeDepartmentId = departmentId || null;
-      renderAll();
-    },
     // 実環境ではここを学科詳細ページへの遷移処理に差し替え可能
     onSelectDepartment: function (dept) {
       alert(

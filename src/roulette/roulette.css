@@ -116,27 +116,6 @@ body {
   flex-shrink: 0;
 }
 
-.attending-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid #a7f3d0;
-}
-
-.attending-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #10b981;
-  animation: pulseDot 1.6s ease-in-out infinite;
-}
-
 .total-badge {
   display: inline-flex;
   align-items: center;
@@ -243,6 +222,10 @@ body {
   display: block;
   user-select: none;
   filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.12));
+}
+
+.wheel-label {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 /* 下部コントロール */
@@ -405,6 +388,12 @@ body {
   color: #b91c1c;
 }
 
+.badge-none {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+}
+
 .detail-btn {
   flex-shrink: 0;
   border: none;
@@ -500,7 +489,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
 
-  .attending-dot,
   .result-spinning svg,
   .spin-btn.is-spinning .spin-icon {
     animation: none;
