@@ -2,10 +2,11 @@
   'use strict';
 
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var CAPACITY_PER_STAFF = 5;
+  var GAKKA_COLLECTION = 'gakka';
+  var TARGET_DEPT_IDS = { cad: true, cg: true, game: true, it: true, web: true };
 
   var SVG_WIDTH = 380;
-  var SVG_HEIGHT = 420;
+  var SVG_HEIGHT = 500;
 
   // 3Dアイソメトリック投影設定
   var OVERVIEW_COS = 0.866;
@@ -23,10 +24,10 @@
   var FLOOR3_ROOM_DV = 92;
 
   var FLOOR_Y = {
-    f7: 26,
-    f6: 116,
-    f5: 206,
-    f3: 296,
+    f7: 32,
+    f6: 147,
+    f5: 262,
+    f3: 377,
   };
 
   // 全フロア共通のグレー配色（学科色・混雑色と競合させない）
@@ -44,67 +45,47 @@
     subColor: '#64748B',
   };
 
-  // 初期データ（Firebase 等から取得したデータで CampusMap.updateDepartments() により差し替え可能）
+  // 学科マスタ（人数・定員は Firestore の gakka コレクションから取得）
   var DEFAULT_DEPARTMENTS = [
     {
       id: 'it',
       name: 'IT学科',
       shortName: 'IT',
-      tagline: 'AI・Web・ネットワークで次世代システムを構築',
-      description:
-        '生成AIの活用からモダンWeb開発、クラウドやネットワーク・セキュリティまで、現場で通用するITエンジニアの技術を実践的に体験できます。',
-      building: '3F',
       color: '#522E90',
-      staffCount: 4,
-      currentCount: 16,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'cad',
       name: 'CAD学科',
       shortName: 'CAD',
-      tagline: '精密な3D設計とものづくりのプロフェッショナルへ',
-      description:
-        '建築・機械分野で使われるプロ仕様のCADソフトと3Dプリンタを使い、アイデアを正確な図面と立体造形へ落とし込む面白さを体感できます。',
-      building: '3F',
       color: '#4DB858',
-      staffCount: 3,
-      currentCount: 5,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'web',
       name: 'WEBデザイン学科',
       shortName: 'WEBデザイン',
-      tagline: '伝わるUI/UXと魅せるビジュアルでデジタルを彩る',
-      description:
-        'スマホアプリのUI設計からWebサイトの配色・レイアウト・動きの演出まで、ユーザー体験を重視した実践的なデザイン制作を体験できます。',
-      building: '3F',
       color: '#2EB2B4',
-      staffCount: 3,
-      currentCount: 15,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'game',
       name: 'ゲーム学科',
       shortName: 'ゲーム',
-      tagline: '遊び心を形にするゲーム開発＆企画スタジオ',
-      description:
-        'ゲームエンジンを使ったアクション実装から、プレイヤーを夢中にさせる企画・レベルデザインまで、ゲーム制作の裏側をまるごと体験できます。',
-      building: '6F',
       color: '#4169B1',
-      staffCount: 4,
-      currentCount: 14,
+      capacity: 0,
+      currentCount: 0,
     },
     {
       id: 'cg',
       name: 'CG学科',
       shortName: 'CG',
-      tagline: '7Fのスタジオで極める3DCG・映像VFXの世界',
-      description:
-        '7Fのスタジオで3DCG制作から映像・VFXまで体験できます。キャラクター造形からライティング、モーションキャプチャまで本格設備で学べます。',
-      building: '7F',
       color: '#F68333',
-      staffCount: 4,
-      currentCount: 7,
+      capacity: 0,
+      currentCount: 0,
     },
   ];
 
@@ -124,41 +105,39 @@
     departments: DEFAULT_DEPARTMENTS.map(function (d) {
       return Object.assign({}, d);
     }),
-    activeDepartmentId: null,
   };
 
   // --- 混雑度計算 ---
   function getCapacity(dept) {
-    if (typeof dept.capacity === 'number') {
-      return Math.max(0, dept.capacity);
-    }
-    return Math.max(0, Number(dept.staffCount) || 0) * CAPACITY_PER_STAFF;
+    return Math.max(0, Number(dept.capacity) || 0);
   }
 
   function getCongestionInfo(dept) {
     var capacity = getCapacity(dept);
     var current = Math.max(0, Number(dept.currentCount) || 0);
 
-    if (capacity <= 0 || current >= capacity) {
+    if (capacity <= 0 && current <= 0) {
       return {
-        capacity: capacity,
-        percentage: 100,
-        level: 'full',
-        label: '満員',
-        stroke: '#7E22CE',
-        badgeBg: '#7E22CE',
-        textColor: '#6B21A8',
-        pillBg: '#FAF5FF',
-        pillBorder: '#E9D5FF',
-        isoTop: '#F3E8FF',
-        isoTopHighlight: '#FAF5FF',
-        isoLeft: '#D8B4FE',
-        isoRight: '#A855F7',
+        capacity: 0,
+        percentage: 0,
+        level: 'none',
+        label: '未取得',
+        stroke: '#94A3B8',
+        badgeBg: '#F8FAFC',
+        badgeBorder: '#CBD5E1',
+        badgeText: '#64748B',
+        textColor: '#64748B',
+        isoTop: '#F1F5F9',
+        isoTopHighlight: '#F8FAFC',
+        isoLeft: '#E2E8F0',
+        isoRight: '#CBD5E1',
       };
     }
 
-    var ratio = current / capacity;
-    var percentage = Math.min(99, Math.max(0, Math.round(ratio * 100)));
+    var percentage =
+      capacity <= 0 || current >= capacity
+        ? 100
+        : Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
 
     if (percentage >= 90) {
       return {
@@ -166,15 +145,15 @@
         percentage: percentage,
         level: 'crowded',
         label: '混雑',
-        stroke: '#DC2626',
-        badgeBg: '#DC2626',
-        textColor: '#991B1B',
-        pillBg: '#FFF1F2',
-        pillBorder: '#FECDD3',
-        isoTop: '#FFE4E6',
-        isoTopHighlight: '#FFF1F2',
-        isoLeft: '#FDA4AF',
-        isoRight: '#F43F5E',
+        stroke: '#EF4444',
+        badgeBg: '#FFF5F5',
+        badgeBorder: '#F87171',
+        badgeText: '#B91C1C',
+        textColor: '#B91C1C',
+        isoTop: '#FEF2F2',
+        isoTopHighlight: '#FFF7F7',
+        isoLeft: '#FECACA',
+        isoRight: '#F87171',
       };
     }
 
@@ -184,15 +163,15 @@
         percentage: percentage,
         level: 'moderate',
         label: 'やや混雑',
-        stroke: '#D97706',
-        badgeBg: '#D97706',
-        textColor: '#92400E',
-        pillBg: '#FFFBEB',
-        pillBorder: '#FDE68A',
-        isoTop: '#FEF3C7',
-        isoTopHighlight: '#FFFBEB',
-        isoLeft: '#FCD34D',
-        isoRight: '#F59E0B',
+        stroke: '#CA8A04',
+        badgeBg: '#FEFCE8',
+        badgeBorder: '#EAB308',
+        badgeText: '#A16207',
+        textColor: '#A16207',
+        isoTop: '#FEF9C3',
+        isoTopHighlight: '#FEFCE8',
+        isoLeft: '#FEF08A',
+        isoRight: '#FACC15',
       };
     }
 
@@ -201,15 +180,15 @@
       percentage: percentage,
       level: 'low',
       label: '空き',
-      stroke: '#16A34A',
-      badgeBg: '#16A34A',
-      textColor: '#166534',
-      pillBg: '#ECFDF5',
-      pillBorder: '#A7F3D0',
-      isoTop: '#DCFCE7',
-      isoTopHighlight: '#F0FDF4',
-      isoLeft: '#86EFAC',
-      isoRight: '#4ADE80',
+      stroke: '#22C55E',
+      badgeBg: '#F0FDF4',
+      badgeBorder: '#4ADE80',
+      badgeText: '#15803D',
+      textColor: '#15803D',
+      isoTop: '#ECFDF5',
+      isoTopHighlight: '#F7FEF9',
+      isoLeft: '#BBF7D0',
+      isoRight: '#86EFAC',
     };
   }
 
@@ -342,7 +321,7 @@
     });
   }
 
-  function appendCongestionBox(parent, cfg, u, v, du, dv, h, info, isAttending) {
+  function appendCongestionBox(parent, cfg, u, v, du, dv, h, info) {
     var faces = getIsoBoxFaces(cfg, u, v, du, dv, 0, h);
     var inset = 2.5;
     var innerTop = getIsoQuad(
@@ -353,27 +332,13 @@
       dv - inset * 2,
       h,
     );
-    var strokeColor = isAttending ? '#059669' : info.stroke;
-    var sw = isAttending ? 1.8 : 1.3;
-
-    if (isAttending) {
-      parent.appendChild(
-        svgEl('polygon', {
-          points: getIsoQuad(cfg, u - 2.5, v - 2.5, du + 5, dv + 5, 0.5),
-          fill: 'none',
-          stroke: '#10B981',
-          'stroke-width': 2.5,
-          class: 'iso-attending-pulse',
-        }),
-      );
-    }
 
     parent.appendChild(
       svgEl('polygon', {
         points: faces.left,
         fill: info.isoLeft,
-        stroke: strokeColor,
-        'stroke-width': sw,
+        stroke: info.stroke,
+        'stroke-width': 1.3,
         'stroke-linejoin': 'round',
       }),
     );
@@ -381,8 +346,8 @@
       svgEl('polygon', {
         points: faces.right,
         fill: info.isoRight,
-        stroke: strokeColor,
-        'stroke-width': sw,
+        stroke: info.stroke,
+        'stroke-width': 1.3,
         'stroke-linejoin': 'round',
       }),
     );
@@ -390,8 +355,8 @@
       svgEl('polygon', {
         points: faces.top,
         fill: info.isoTop,
-        stroke: strokeColor,
-        'stroke-width': sw,
+        stroke: info.stroke,
+        'stroke-width': 1.3,
         'stroke-linejoin': 'round',
       }),
     );
@@ -413,20 +378,13 @@
     );
   }
 
-  function makeInteractiveGroup(ariaLabel, onActivate, className) {
+  function makeInteractiveGroup(ariaLabel, onActivate) {
     var g = svgEl('g', {
       role: 'button',
-      tabindex: 0,
       'aria-label': ariaLabel,
-      class: className || 'iso-interactive',
+      class: 'iso-interactive',
     });
     g.addEventListener('click', onActivate);
-    g.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        onActivate();
-      }
-    });
     return g;
   }
 
@@ -515,18 +473,10 @@
       }),
     );
     parent.appendChild(
-      svgEl('circle', {
-        cx: center[0] + opt.dotDx,
-        cy: center[1] - 7.7,
-        r: 3.6,
-        fill: dept.color,
-      }),
-    );
-    parent.appendChild(
       svgEl(
         'text',
         {
-          x: center[0] + opt.titleDx,
+          x: center[0],
           y: center[1] - 3.5,
           'text-anchor': 'middle',
           'font-size': opt.titleSize || 12,
@@ -558,6 +508,8 @@
         height: 13.5,
         rx: 6.75,
         fill: info.badgeBg,
+        stroke: info.badgeBorder,
+        'stroke-width': 1.2,
       }),
     );
     parent.appendChild(
@@ -569,7 +521,7 @@
           'text-anchor': 'middle',
           'font-size': 8,
           'font-weight': 700,
-          fill: '#FFFFFF',
+          fill: info.badgeText,
         },
         info.label,
       ),
@@ -603,32 +555,6 @@
     var cfg6 = makeCfg(FLOOR_Y.f6);
     var cfg7 = makeCfg(FLOOR_Y.f7);
 
-    // グラデーション定義
-    var defs = svgEl('defs');
-    var bgGrad = svgEl('linearGradient', {
-      id: 'iso-bg-grad',
-      x1: 0,
-      y1: 0,
-      x2: 0,
-      y2: 1,
-    });
-    bgGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#F8FAFC' }));
-    bgGrad.appendChild(svgEl('stop', { offset: '45%', 'stop-color': '#F1F5F9' }));
-    bgGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#E2E8F0' }));
-    defs.appendChild(bgGrad);
-    svg.appendChild(defs);
-
-    // 背景
-    svg.appendChild(
-      svgEl('rect', {
-        x: 0,
-        y: 0,
-        width: SVG_WIDTH,
-        height: SVG_HEIGHT,
-        fill: 'url(#iso-bg-grad)',
-      }),
-    );
-
     // 地上影
     svg.appendChild(
       svgEl('polygon', {
@@ -655,14 +581,13 @@
     );
 
     [
-      { dept: it, u: 6, du: 52, shortLabel: 'IT', dotDx: -10.5, textDx: 4 },
-      { dept: cad, u: 64, du: 52, shortLabel: 'CAD', dotDx: -14.5, textDx: 3.5 },
-      { dept: web, u: 122, du: 52, shortLabel: 'WEB', dotDx: -15.5, textDx: 3.5 },
+      { dept: it, u: 6, du: 52, shortLabel: 'IT' },
+      { dept: cad, u: 64, du: 52, shortLabel: 'CAD' },
+      { dept: web, u: 122, du: 52, shortLabel: 'WEB' },
     ].forEach(function (room) {
       if (!room.dept) return;
       var dept = room.dept;
       var info = getCongestionInfo(dept);
-      var isAttending = state.activeDepartmentId === dept.id;
       var center = isoProject(
         cfg3,
         room.u + room.du / 2,
@@ -686,7 +611,6 @@
         FLOOR3_ROOM_DV,
         FLOOR3_BOX_H,
         info,
-        isAttending,
       );
 
       var cardX = center[0];
@@ -716,18 +640,10 @@
         }),
       );
       g.appendChild(
-        svgEl('circle', {
-          cx: cardX + room.dotDx,
-          cy: cardY - 6,
-          r: 2.8,
-          fill: dept.color,
-        }),
-      );
-      g.appendChild(
         svgEl(
           'text',
           {
-            x: cardX + room.textDx,
+            x: cardX,
             y: cardY - 2.5,
             'text-anchor': 'middle',
             'font-size': 10,
@@ -871,11 +787,8 @@
         64,
         18,
         gameInfo,
-        state.activeDepartmentId === game.id,
       );
       appendWideDeptLabelCard(gameBtnG, gameCenter, game, gameInfo, {
-        dotDx: -31,
-        titleDx: 4,
         titleSize: 11.5,
       });
       floor6G.appendChild(gameBtnG);
@@ -904,11 +817,8 @@
         64,
         18,
         cgInfo,
-        state.activeDepartmentId === cg.id,
       );
       appendWideDeptLabelCard(cgBtnG, cgCenter, cg, cgInfo, {
-        dotDx: -22.5,
-        titleDx: 3,
         titleSize: 12,
       });
       floor7G.appendChild(cgBtnG);
@@ -949,37 +859,18 @@
     svg.appendChild(guideG);
   }
 
-  function renderHeaderAndBadges() {
+  function renderHeader() {
     var totalCurrent = 0;
     var totalCapacity = 0;
-    var activeDept = null;
 
     state.departments.forEach(function (d) {
       totalCurrent += Math.max(0, Number(d.currentCount) || 0);
       totalCapacity += getCapacity(d);
-      if (d.id === state.activeDepartmentId) {
-        activeDept = d;
-      }
     });
 
     var totalEl = document.getElementById('total-count');
     if (totalEl) {
       totalEl.textContent = totalCurrent + '/' + totalCapacity + '名';
-    }
-
-    var attendingBadge = document.getElementById('attending-badge');
-    if (attendingBadge) {
-      attendingBadge.hidden = !activeDept;
-    }
-
-    var hintPill = document.getElementById('hint-attending-pill');
-    if (hintPill) {
-      if (activeDept) {
-        hintPill.textContent = '● ' + activeDept.shortName + ' 受講中';
-        hintPill.hidden = false;
-      } else {
-        hintPill.hidden = true;
-      }
     }
   }
 
@@ -1022,27 +913,11 @@
 
   function renderAll() {
     renderFloorMap();
-    renderHeaderAndBadges();
+    renderHeader();
   }
 
-  // --- 外部連携用公開API（Firebase onSnapshot 等から呼び出し可能） ---
+  // --- 外部連携用公開API ---
   var api = {
-    updateDepartments: function (nextDepartments) {
-      if (!Array.isArray(nextDepartments)) return;
-      state.departments = nextDepartments.map(function (d) {
-        return Object.assign({}, d);
-      });
-      renderAll();
-    },
-    setActiveDepartment: function (departmentId) {
-      state.activeDepartmentId = departmentId || null;
-      renderAll();
-    },
-    getDepartments: function () {
-      return state.departments.map(function (d) {
-        return Object.assign({}, d);
-      });
-    },
     // 実環境ではここを学科詳細ページへの遷移処理に差し替え可能
     onSelectDepartment: function (dept) {
       alert(
@@ -1055,9 +930,67 @@
 
   window.CampusMap = api;
 
+  var unsubscribeFirestore = null;
+
+  function toNonNegativeNumber(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var num = Number(value);
+    if (!Number.isFinite(num)) return null;
+    return Math.max(0, num);
+  }
+
+  function applyFirestoreCounts(countsById) {
+    var hasChanges = false;
+    state.departments = state.departments.map(function (dept) {
+      var entry = countsById[dept.id];
+      if (!entry) return dept;
+      var updated = Object.assign({}, dept);
+      if (entry.count !== null && updated.currentCount !== entry.count) {
+        updated.currentCount = entry.count;
+        hasChanges = true;
+      }
+      if (entry.capa !== null && updated.capacity !== entry.capa) {
+        updated.capacity = entry.capa;
+        hasChanges = true;
+      }
+      return updated;
+    });
+    if (hasChanges) {
+      renderAll();
+    }
+  }
+
+  function subscribeFirestore() {
+    var db = window.firebaseDb;
+    if (!db || typeof db.collection !== 'function') {
+      console.warn('Firestore が初期化されていないため 0/0 で表示します。');
+      return;
+    }
+
+    unsubscribeFirestore = db.collection(GAKKA_COLLECTION).onSnapshot(
+      function (snapshot) {
+        var countsById = {};
+        snapshot.forEach(function (doc) {
+          if (!TARGET_DEPT_IDS[doc.id]) return;
+          var data = doc.data();
+          if (!data) return;
+          countsById[doc.id] = {
+            count: toNonNegativeNumber(data.count),
+            capa: toNonNegativeNumber(data.capa),
+          };
+        });
+        applyFirestoreCounts(countsById);
+      },
+      function (error) {
+        console.error('Firestore からのデータ取得に失敗しました:', error);
+      },
+    );
+  }
+
   function init() {
     initCafeContent();
     renderAll();
+    subscribeFirestore();
 
     var cafeCloseBtn = document.getElementById('cafe-close-btn');
     if (cafeCloseBtn) {
@@ -1073,9 +1006,10 @@
       });
     }
 
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        closeCafeModal();
+    window.addEventListener('beforeunload', function () {
+      if (typeof unsubscribeFirestore === 'function') {
+        unsubscribeFirestore();
+        unsubscribeFirestore = null;
       }
     });
   }
