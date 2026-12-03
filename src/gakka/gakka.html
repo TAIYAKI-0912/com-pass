@@ -56,7 +56,7 @@
 
       <section>
         <div class="lecture-header">
-          <h2 class="lecture-heading">📖 開催講座一覧</h2>
+          <h2 class="lecture-heading">開催講座一覧</h2>
           <span id="detail-lecture-count" class="lecture-count"></span>
         </div>
         <div id="detail-lectures" class="lecture-list" role="region" aria-label="開催講座一覧"></div>
@@ -87,7 +87,7 @@
 
         <div class="active-booth-box">
           <div class="active-booth-row">
-            <span class="active-booth-label">👥 現在のブース人数</span>
+            <span class="active-booth-label">現在のブース人数</span>
             <span id="active-booth-count" class="active-booth-count"></span>
           </div>
           <div class="active-progress-track">
@@ -98,7 +98,7 @@
 
       <section>
         <div class="lecture-header">
-          <h2 class="lecture-heading">📖 この学科の開催講座</h2>
+          <h2 class="lecture-heading">この学科の開催講座</h2>
           <span id="active-lecture-count" class="lecture-count"></span>
         </div>
         <div id="active-lectures" class="lecture-list" role="region" aria-label="この学科の開催講座"></div>
@@ -115,7 +115,11 @@
     </main>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../utils/firebase.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

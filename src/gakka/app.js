@@ -5,9 +5,14 @@ const deptListEl = document.getElementById("dept-list");
 const headerBadgeEl = document.getElementById("header-active-badge");
 const toastEl = document.getElementById("toast");
 
+let DEPARTMENTS = [...DEFAULT_DEPARTMENTS];
 let selectedDeptId = null;
 let activeDeptId = null;
 let toastTimer = null;
+
+function getDb() {
+  return window.firebaseDb || null;
+}
 
 function showToast(message) {
   toastEl.textContent = message;
@@ -64,7 +69,7 @@ function renderLectureCards(container, lectures) {
           <span class="lecture-num">${idx + 1}</span>
           <h3 class="lecture-title">${lec.title}</h3>
         </div>
-        <span class="duration-pill">🕒 ${lec.duration}</span>
+        <span class="duration-pill">${lec.duration}</span>
       </div>
       <p class="lecture-desc">${lec.desc}</p>
     `;
@@ -153,16 +158,36 @@ function openDetail(deptId) {
   window.scrollTo(0, 0);
 }
 
+async function syncCountToFirestore(deptId, delta) {
+  const db = getDb();
+  if (!db || !deptId || !window.firebase?.firestore?.FieldValue) return;
+  try {
+    await db
+      .collection("gakka")
+      .doc(deptId)
+      .update({
+        count: window.firebase.firestore.FieldValue.increment(delta)
+      });
+  } catch (err) {
+    console.warn(`Firestoreのcount更新に失敗しました (${deptId}):`, err);
+  }
+}
+
 function openActiveSession(dept) {
   if (!dept) return;
-  const congestion = getCongestionInfo(dept.current, dept.max);
 
-  if (congestion.isFull) {
+  const beforeCongestion = getCongestionInfo(dept.current, dept.max);
+  if (beforeCongestion.isFull) {
     showToast(`${dept.name}は現在満員です。スタッフへご相談ください`);
     return;
   }
 
+  // 受講開始で人数を1増やし、最新の混雑状況を再計算
+  dept.current += 1;
   activeDeptId = dept.id;
+  syncCountToFirestore(dept.id, 1);
+
+  const congestion = getCongestionInfo(dept.current, dept.max);
 
   document.documentElement.style.setProperty("--accent-color", dept.accentColor);
   document.title = `${dept.name}（受講中） | Com-Pass`;
@@ -179,6 +204,7 @@ function openActiveSession(dept) {
   document.getElementById("active-lecture-count").textContent = `${dept.lectures.length}件`;
 
   renderLectureCards(document.getElementById("active-lectures"), dept.lectures);
+  renderListView();
 
   headerBadgeEl.classList.remove("hidden");
   setScrollMode("detail");
@@ -191,11 +217,18 @@ function openActiveSession(dept) {
 function finishActiveSession() {
   const dept = DEPARTMENTS.find((d) => d.id === activeDeptId);
 
+  // 受講終了で人数を1減らす（0未満にならないよう制御）
+  if (dept && dept.current > 0) {
+    dept.current -= 1;
+    syncCountToFirestore(dept.id, -1);
+  }
+
   activeDeptId = null;
   selectedDeptId = null;
   headerBadgeEl.classList.add("hidden");
   document.title = "Com-Pass";
 
+  renderListView();
   setScrollMode("list");
   hideAllViews();
   listView.classList.remove("hidden");
@@ -211,10 +244,32 @@ function finishActiveSession() {
 function backToList() {
   selectedDeptId = null;
   document.title = "Com-Pass";
+  renderListView();
   setScrollMode("list");
   hideAllViews();
   listView.classList.remove("hidden");
   deptListEl.scrollTop = 0;
+}
+
+async function loadDepartmentsFromFirestore() {
+  const db = getDb();
+  if (!db) return;
+  try {
+    const snapshot = await db.collection("gakka").get();
+    const docs = snapshot.docs.map((snap) => ({
+      id: snap.id,
+      ...snap.data()
+    }));
+
+    if (docs.length > 0) {
+      DEPARTMENTS = mergeDepartmentsWithFallback(docs, DEFAULT_DEPARTMENTS);
+      if (listView && !listView.classList.contains("hidden")) {
+        renderListView();
+      }
+    }
+  } catch (err) {
+    console.warn("Firestoreからの読み込みに失敗したためdata.jsを使用します:", err);
+  }
 }
 
 document.getElementById("back-btn").addEventListener("click", backToList);
@@ -228,3 +283,4 @@ document.getElementById("finish-enroll-btn").addEventListener("click", finishAct
 
 setScrollMode("list");
 renderListView();
+loadDepartmentsFromFirestore();
