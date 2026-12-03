@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Com-Pass</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- 共通ヘッダー -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">◎</div>
+        <span class="brand-title">Com-Pass</span>
+      </div>
+      <span id="header-active-badge" class="header-active-badge hidden">● 受講中</span>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- 1枚目：学科一覧ページ -->
+    <main id="list-view" class="container">
+      <div class="selection-banner">
+        <h1>学科選択</h1>
+        <span class="selection-hint">タップで詳細を表示</span>
+      </div>
+      <div id="dept-list" class="dept-list"></div>
+    </main>
+
+    <!-- 2枚目：共通の学科詳細ページ -->
+    <main id="detail-view" class="container hidden">
+      <div class="detail-toolbar">
+        <button type="button" id="back-btn" class="back-btn">← 前の画面へ戻る</button>
+        <div class="detail-meta-pills">
+          <span id="detail-floor" class="floor-pill"></span>
+          <span id="detail-status" class="status-badge"></span>
+        </div>
+      </div>
+
+      <section id="detail-card" class="detail-info-card">
+        <h1 id="detail-name" class="detail-dept-name"></h1>
+        <p id="detail-catchphrase" class="detail-catchphrase"></p>
+        <p id="detail-description" class="detail-description"></p>
+
+        <div class="staff-capacity-row">
+          <span id="detail-staff" class="staff-label"></span>
+          <span id="detail-capacity-text" class="capacity-detail-num"></span>
+        </div>
+        <div class="progress-track">
+          <div id="detail-progress" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="lecture-header">
+          <h2 class="lecture-heading">開催講座一覧</h2>
+          <span id="detail-lecture-count" class="lecture-count"></span>
+        </div>
+        <div id="detail-lectures" class="lecture-list" role="region" aria-label="開催講座一覧"></div>
+      </section>
+
+      <div class="bottom-cta-bar">
+        <div class="bottom-cta-inner">
+          <button type="button" id="detail-enroll-btn" class="enroll-main-btn">
+            <span>▷</span>
+            <span>受講する</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 3枚目：共通の受講中ページ -->
+    <main id="active-view" class="container hidden">
+      <section id="active-hero-card" class="active-hero-card">
+        <div class="active-hero-top">
+          <div class="active-badges">
+            <span class="active-status-pill">● 受講中</span>
+            <span id="active-floor" class="active-floor-pill"></span>
+          </div>
+        </div>
+
+        <h1 id="active-dept-title" class="active-dept-title"></h1>
+        <p class="active-subtext">体験が終わったら下のボタンで受講を終了してください。</p>
+
+        <div class="active-booth-box">
+          <div class="active-booth-row">
+            <span class="active-booth-label">現在のブース人数</span>
+            <span id="active-booth-count" class="active-booth-count"></span>
+          </div>
+          <div class="active-progress-track">
+            <div id="active-progress" class="active-progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="lecture-header">
+          <h2 class="lecture-heading">この学科の開催講座</h2>
+          <span id="active-lecture-count" class="lecture-count"></span>
+        </div>
+        <div id="active-lectures" class="lecture-list" role="region" aria-label="この学科の開催講座"></div>
+      </section>
+
+      <div class="bottom-cta-bar">
+        <div class="bottom-cta-inner">
+          <button type="button" id="finish-enroll-btn" class="finish-main-btn">
+            <span class="stop-square" aria-hidden="true"></span>
+            <span>受講を終了する</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../utils/firebase.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+
+</html>
