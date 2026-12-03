@@ -409,11 +409,7 @@ body {
   gap: 4px;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.detail-btn:hover {
-  background: #4338ca;
+  transition: transform 150ms ease;
 }
 
 .detail-btn:active {
@@ -442,11 +438,7 @@ body {
   justify-content: center;
   gap: 8px;
   cursor: pointer;
-  transition: filter 150ms ease, transform 150ms ease, opacity 150ms ease;
-}
-
-.spin-btn:hover:not(:disabled) {
-  filter: brightness(1.05);
+  transition: transform 150ms ease, opacity 150ms ease;
 }
 
 .spin-btn:active:not(:disabled) {

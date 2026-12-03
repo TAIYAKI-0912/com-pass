@@ -244,21 +244,6 @@ body {
 
 .iso-interactive {
   cursor: pointer;
-  outline: none;
-  transition:
-    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 200ms ease;
-}
-
-.iso-interactive:focus {
-  outline: none;
-}
-
-.iso-interactive:hover,
-.iso-interactive:focus-visible {
-  transform: translateY(-4px);
-  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.14));
-  outline: none;
 }
 
 /* 下部ガイドバー */
@@ -380,11 +365,6 @@ body {
   color: #b45309;
 }
 
-.cafe-icon-close-btn:hover {
-  background: #fde68a;
-  color: #78350f;
-}
-
 /* モーダル共通 */
 .modal-backdrop {
   position: absolute;
@@ -435,22 +415,4 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.modal-icon-close-btn:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .iso-interactive {
-    transition: none;
-  }
-
-  .iso-interactive:hover,
-  .iso-interactive:focus-visible {
-    transform: none;
-  }
 }

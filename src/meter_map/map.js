@@ -381,17 +381,10 @@
   function makeInteractiveGroup(ariaLabel, onActivate) {
     var g = svgEl('g', {
       role: 'button',
-      tabindex: 0,
       'aria-label': ariaLabel,
       class: 'iso-interactive',
     });
     g.addEventListener('click', onActivate);
-    g.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        onActivate();
-      }
-    });
     return g;
   }
 
@@ -1012,12 +1005,6 @@
         }
       });
     }
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        closeCafeModal();
-      }
-    });
 
     window.addEventListener('beforeunload', function () {
       if (typeof unsubscribeFirestore === 'function') {
