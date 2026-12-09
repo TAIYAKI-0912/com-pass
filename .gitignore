@@ -1,3 +1,4 @@
 src/utils/firebase.ts
+src/utils/firebase.js
 /.env.local
 node_modules/

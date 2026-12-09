@@ -1,4 +1,4 @@
-import { role } from '../data/campus.js';
+import { role, batchInfo, discardData } from '../data/campus.js';
 import { signOut, subscribeAuth, initializeAuth } from '../auth/mockAuth.js';
 import { getCongestion } from '../congestion.js';
 import { MAP_URL } from '../config.js';
@@ -73,6 +73,11 @@ export async function setup(required) {
       <a class="btn small" href="admin-login.html">管理者</a>
     `}</nav>`;
   $('#logout')?.addEventListener('click', async () => {
+    if (batchInfo().saving) { toast('データ更新の完了を待ってからログアウトしてください。'); return; }
+    if (batchInfo().needsData) {
+      if (!confirm('未保存の変更があります。破棄してログアウトしますか？')) return;
+      discardData();
+    }
     try { await signOut(); location.href = loginUrl; }
     catch (error) { toast('ログアウトに失敗しました。再試行してください。'); console.error(error); }
   });
