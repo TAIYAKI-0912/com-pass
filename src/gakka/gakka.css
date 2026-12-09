@@ -345,7 +345,7 @@ body.list-locked .dept-list::-webkit-scrollbar-thumb {
   gap: 6px;
 }
 
-/* 学科詳細カード（高さを低く調整しつつ文字サイズを拡大） */
+/* 学科詳細カード */
 .detail-info-card {
   position: relative;
   background: var(--bg-card);
@@ -513,7 +513,7 @@ body.list-locked .dept-list::-webkit-scrollbar-thumb {
 }
 
 /* Lecture Section */
-body.detail-locked main:not(.hidden)>section:last-of-type {
+body.detail-locked main:not(.hidden) > section:last-of-type {
   flex: 1;
   min-height: 0;
   display: flex;
@@ -571,7 +571,7 @@ body.detail-locked main:not(.hidden)>section:last-of-type {
   border-radius: 999px;
 }
 
-/* 講座カード（ドロップシャドウ付与＋境目が出にくい調整） */
+/* 講座カード */
 .lecture-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -694,6 +694,89 @@ body.detail-locked main:not(.hidden)>section:last-of-type {
   border-radius: 2px;
   background-color: #ffffff;
   display: inline-block;
+}
+
+/* Confirm Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 60;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+}
+
+.modal-title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.modal-message {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--text-sub);
+  margin-bottom: 18px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-btn {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.modal-btn:active {
+  transform: scale(0.98);
+}
+
+.modal-btn-cancel {
+  background: var(--bg-soft);
+  color: var(--text-main);
+}
+
+.modal-btn-cancel:hover {
+  background: #e2e8f0;
+}
+
+.modal-btn-ok {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.modal-btn-ok:hover {
+  background: var(--primary-hover);
+}
+
+.modal-btn-ok.danger {
+  background: var(--finish-color);
+}
+
+.modal-btn-ok.danger:hover {
+  background: var(--finish-hover);
 }
 
 /* Toast Notification */

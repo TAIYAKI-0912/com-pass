@@ -254,12 +254,6 @@
       var meta = document.createElement('div');
       meta.className = 'result-meta';
 
-      var recommend = document.createElement('span');
-      recommend.className = 'result-recommend';
-      recommend.appendChild(createSparklesIcon());
-      recommend.appendChild(document.createTextNode('おすすめ！'));
-      meta.appendChild(recommend);
-
       var building = document.createElement('span');
       building.className = 'result-building';
       building.appendChild(createMapPinIcon());
@@ -322,10 +316,8 @@
       })
     ) {
       placeholder.textContent = '混雑状況のデータを取得中です';
-    } else if (getEligibleIndices().length === 0) {
-      placeholder.textContent = '現在すべての学科が混雑しています';
     } else {
-      placeholder.textContent = '下のボタンで空いている学科からランダムに選びます';
+      placeholder.textContent = '下のボタンでルーレットを開始';
     }
     card.appendChild(placeholder);
   }
@@ -350,17 +342,35 @@
   function getEligibleIndices() {
     var lowIndices = [];
     var moderateIndices = [];
+    var crowdedItems = [];
 
     state.departments.forEach(function (dept, idx) {
-      var level = getCongestionInfo(dept).level;
-      if (level === 'low') {
+      var info = getCongestionInfo(dept);
+      if (info.level === 'low') {
         lowIndices.push(idx);
-      } else if (level === 'moderate') {
+      } else if (info.level === 'moderate') {
         moderateIndices.push(idx);
+      } else if (info.level === 'crowded') {
+        var current = Math.max(0, Number(dept.currentCount) || 0);
+        crowdedItems.push({ idx: idx, remaining: info.capacity - current });
       }
     });
 
-    return lowIndices.length > 0 ? lowIndices : moderateIndices;
+    if (lowIndices.length > 0) return lowIndices;
+    if (moderateIndices.length > 0) return moderateIndices;
+    if (crowdedItems.length === 0) return [];
+
+    var maxRemaining = crowdedItems.reduce(function (max, item) {
+      return item.remaining > max ? item.remaining : max;
+    }, -Infinity);
+
+    return crowdedItems
+      .filter(function (item) {
+        return item.remaining === maxRemaining;
+      })
+      .map(function (item) {
+        return item.idx;
+      });
   }
 
   function spin() {
