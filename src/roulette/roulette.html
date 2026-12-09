@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>おすすめ学科ルーレット - オープンキャンパス NAVI</title>
+  <link rel="stylesheet" href="./roulette.css" />
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" defer></script>
+  <script src="../utils/firebase.js" defer></script>
+  <script src="./roulette.js" defer></script>
+</head>
+
+<body>
+  <div class="app-viewport">
+    <div class="mobile-shell">
+      <!-- 上部ヘッダー -->
+      <header class="app-header">
+        <div class="header-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+          <h1 class="header-title">オープンキャンパス NAVI</h1>
+        </div>
+
+        <div class="header-status">
+          <span id="total-count" class="total-badge">0/0名</span>
+        </div>
+      </header>
+
+      <!-- メインコンテンツ（1画面収まり） -->
+      <main class="app-main">
+        <!-- タイトルカード -->
+        <section class="roulette-header-card" aria-label="ルーレット案内">
+          <h2 class="roulette-title">おすすめ学科ルーレット</h2>
+          <span class="roulette-tagline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path
+                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+              <path d="M20 3v4" />
+              <path d="M22 5h-4" />
+              <path d="M4 17v2" />
+              <path d="M5 18H3" />
+            </svg>
+            迷ったらおまかせ！
+          </span>
+        </section>
+
+        <!-- ルーレット盤面カード -->
+        <section class="wheel-card" aria-label="学科ルーレット盤面">
+          <div class="wheel-stage">
+            <div class="wheel-pointer" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 28 28">
+                <polygon points="14,26 3,4 25,4" fill="#EF4444" stroke="#FFFFFF" stroke-width="2.5"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <svg id="roulette-wheel-svg" class="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="学科ルーレット">
+              <circle cx="160" cy="160" r="148" fill="#1E293B" />
+              <g>
+                <path d="M 160 160 L 160.00 18.00 A 142 142 0 0 1 295.05 116.12 Z" fill="#522E90" stroke="#FFFFFF"
+                  stroke-width="2.5" />
+                <text x="214.08" y="85.57" text-anchor="middle" dominant-baseline="middle" font-size="13.5"
+                  font-weight="800" fill="#FFFFFF" class="wheel-label" transform="rotate(36.00, 214.08, 85.57)">IT</text>
+              </g>
+              <g>
+                <path d="M 160 160 L 295.05 116.12 A 142 142 0 0 1 243.47 274.88 Z" fill="#4DB858" stroke="#FFFFFF"
+                  stroke-width="2.5" />
+                <text x="247.50" y="188.43" text-anchor="middle" dominant-baseline="middle" font-size="13.5"
+                  font-weight="800" fill="#FFFFFF" class="wheel-label"
+                  transform="rotate(108.00, 247.50, 188.43)">CAD</text>
+              </g>
+              <g>
+                <path d="M 160 160 L 243.47 274.88 A 142 142 0 0 1 76.53 274.88 Z" fill="#2EB2B4" stroke="#FFFFFF"
+                  stroke-width="2.5" />
+                <text x="160.00" y="252.00" text-anchor="middle" dominant-baseline="middle" font-size="13.5"
+                  font-weight="800" fill="#FFFFFF" class="wheel-label"
+                  transform="rotate(180.00, 160.00, 252.00)">WEBデザイン</text>
+              </g>
+              <g>
+                <path d="M 160 160 L 76.53 274.88 A 142 142 0 0 1 24.95 116.12 Z" fill="#4169B1" stroke="#FFFFFF"
+                  stroke-width="2.5" />
+                <text x="72.50" y="188.43" text-anchor="middle" dominant-baseline="middle" font-size="13.5"
+                  font-weight="800" fill="#FFFFFF" class="wheel-label"
+                  transform="rotate(252.00, 72.50, 188.43)">ゲーム</text>
+              </g>
+              <g>
+                <path d="M 160 160 L 24.95 116.12 A 142 142 0 0 1 160.00 18.00 Z" fill="#F68333" stroke="#FFFFFF"
+                  stroke-width="2.5" />
+                <text x="105.92" y="85.57" text-anchor="middle" dominant-baseline="middle" font-size="13.5"
+                  font-weight="800" fill="#FFFFFF" class="wheel-label"
+                  transform="rotate(324.00, 105.92, 85.57)">CG</text>
+              </g>
+              <circle cx="160" cy="160" r="26" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3" />
+              <circle cx="160" cy="160" r="10" fill="#4F46E5" />
+            </svg>
+          </div>
+        </section>
+
+        <!-- 下部コントロール -->
+        <div class="roulette-controls">
+          <section id="result-card" class="result-card" aria-live="polite" aria-label="抽選結果"></section>
+
+          <button id="spin-btn" type="button" class="spin-btn">
+            <svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="12" height="12" x="2" y="10" rx="2" ry="2" />
+              <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" />
+              <path d="M6 18h.01" />
+              <path d="M10 14h.01" />
+              <path d="M15 6h.01" />
+              <path d="M18 9h.01" />
+            </svg>
+            <span id="spin-btn-label">ルーレットを回す</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+
+</html>

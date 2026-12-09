@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3Dフロアマップ - オープンキャンパス NAVI</title>
+  <link rel="stylesheet" href="./map.css" />
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js" defer></script>
+  <script src="../utils/firebase.js" defer></script>
+  <script src="./map.js" defer></script>
+</head>
+
+<body>
+  <div class="app-viewport">
+    <div class="mobile-shell">
+      <!-- 上部ヘッダー -->
+      <header class="app-header">
+        <div class="header-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </div>
+          <h1 class="header-title">オープンキャンパス NAVI</h1>
+        </div>
+      </header>
+
+      <!-- メインコンテンツ（1画面収まり） -->
+      <main class="app-main">
+        <!-- 凡例バー -->
+        <section class="legend-bar" aria-label="混雑状況の凡例">
+          <span class="legend-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path
+                d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+              <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+              <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+            </svg>
+            3Dフロアマップ
+          </span>
+          <div class="legend-items">
+            <span class="legend-item legend-low">空き 0〜59%</span>
+            <span class="legend-item legend-moderate">やや混雑 60〜89%</span>
+            <span class="legend-item legend-crowded">混雑 90〜100%</span>
+          </div>
+        </section>
+
+        <!-- 3Dマップカード -->
+        <section class="map-card" aria-label="キャンパスマップ">
+          <div class="map-svg-wrap">
+            <svg id="floor-map-svg" viewBox="0 0 380 500" preserveAspectRatio="xMidYMid meet" role="img"
+              aria-label="3階〜7階 キャンパス 3Dフロアマップ"></svg>
+          </div>
+
+          <!-- 下部ガイドバー（通常時） -->
+          <div id="map-hint-bar" class="map-hint-bar">
+            <span class="hint-text">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+              </svg>
+              各学科エリアをタップで詳細へ ／ 5Fカフェも確認可
+            </span>
+          </div>
+        </section>
+      </main>
+
+      <!-- 5F カフェ案内モーダル（5Fタップ時に表示） -->
+      <div id="cafe-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cafe-title" hidden>
+        <div class="modal-card cafe-modal-card">
+          <div class="modal-accent cafe-modal-accent"></div>
+          <div class="modal-body">
+            <div class="cafe-card-head">
+              <div class="cafe-card-title-wrap">
+                <div class="cafe-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M10 2v2" />
+                    <path d="M14 2v2" />
+                    <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" />
+                    <path d="M6 2v2" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 id="cafe-title" class="cafe-title"></h2>
+                  <p id="cafe-hours" class="cafe-hours"></p>
+                </div>
+              </div>
+              <button id="cafe-close-btn" type="button" class="modal-icon-close-btn cafe-icon-close-btn"
+                aria-label="カフェ案内を閉じる">
+                ×
+              </button>
+            </div>
+            <p id="cafe-desc" class="cafe-desc"></p>
+            <div id="cafe-highlights" class="cafe-highlights"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
