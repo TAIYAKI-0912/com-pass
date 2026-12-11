@@ -5,15 +5,15 @@ class AppBottomNav extends HTMLElement {
 
     // タブ名と遷移先パスの対応表
     this.routes = {
-      school: '../meter_map/map.html',
-      book: '../gakka/gakka.html',
+      map: '../meter_map/map.html',
+      gakka: '../gakka/gakka.html',
       other: '../roulette/roulette.html',
     };
   }
 
   connectedCallback() {
-    // active属性の指定があればそれを使い、なければ現在のURLから自動判定
-    const activeTab = this.getAttribute('active') || this.detectCurrentTab();
+    // 現在のURLから自動判定
+    const activeTab =  this.detectCurrentTab();
     this.render(activeTab);
     this.setupEvents();
   }
@@ -72,16 +72,14 @@ class AppBottomNav extends HTMLElement {
     });
   }
 
-  // ▼ ここにボタンを押した際の処理を記述
-  handleNavigation(tabName) {
-    const targetUrl = this.routes[tabName];
 
-    // すでに開いているページと同じタブなら何もしない
-    if (window.location.pathname.endsWith(targetUrl)) {
+ handleNavigation(tabName) {
+    // すでにそのタブがアクティブなら何もしない
+    if (this.detectCurrentTab() === tabName) {
       return;
     }
 
-    // ページ遷移を実行
+    const targetUrl = this.routes[tabName];
     if (targetUrl) {
       window.location.href = targetUrl;
     }
