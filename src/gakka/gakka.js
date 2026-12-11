@@ -395,4 +395,10 @@ document.getElementById("finish-enroll-btn").addEventListener("click", requestFi
 
 setScrollMode("list");
 renderListView(false);
+
+const initialDeptId = new URLSearchParams(window.location.search).get("dept");
+if (initialDeptId && DEPARTMENTS.some((d) => d.id === initialDeptId)) {
+  openDetail(initialDeptId);
+}
+
 subscribeDepartmentsFromFirestore();

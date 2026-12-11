@@ -109,26 +109,6 @@ body {
   text-overflow: ellipsis;
 }
 
-.header-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.total-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 700;
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-  font-variant-numeric: tabular-nums;
-}
-
 /* メイン領域 */
 .app-main {
   flex: 1;

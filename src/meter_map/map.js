@@ -898,13 +898,9 @@
 
   // --- 外部連携用公開API ---
   var api = {
-    // 実環境ではここを学科詳細ページへの遷移処理に差し替え可能
     onSelectDepartment: function (dept) {
-      alert(
-        '「' +
-        dept.name +
-        '」の詳細画面への遷移は未実装です（map.js の CampusMap.onSelectDepartment で差し替え可能）',
-      );
+      if (!dept || !dept.id) return;
+      window.location.href = '../gakka/gakka.html?dept=' + encodeURIComponent(dept.id);
     },
   };
 
