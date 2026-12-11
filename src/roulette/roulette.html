@@ -102,7 +102,48 @@
 
         <!-- 下部コントロール -->
         <div class="roulette-controls">
-          <section id="result-card" class="result-card" aria-live="polite" aria-label="抽選結果"></section>
+          <section id="result-card" class="result-card" aria-live="polite" aria-label="抽選結果">
+            <p id="result-placeholder" class="result-placeholder">混雑状況のデータを取得中です</p>
+            <p id="result-spinning" class="result-spinning" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path
+                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                <path d="M20 3v4" />
+                <path d="M22 5h-4" />
+                <path d="M4 17v2" />
+                <path d="M5 18H3" />
+              </svg>
+              抽選中... どの学科が出るかお楽しみに！
+            </p>
+            <div id="result-main" class="result-main" hidden>
+              <span id="result-accent" class="result-accent"></span>
+              <div class="result-info">
+                <div class="result-meta">
+                  <span class="result-building">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                      stroke-linejoin="round" aria-hidden="true">
+                      <path
+                        d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <span id="result-building-text"></span>
+                  </span>
+                </div>
+                <div class="result-dept-row">
+                  <h3 id="result-dept-name" class="result-dept-name"></h3>
+                </div>
+              </div>
+            </div>
+            <button id="result-detail-btn" type="button" class="detail-btn" hidden>
+              詳細へ
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+          </section>
 
           <button id="spin-btn" type="button" class="spin-btn">
             <svg class="spin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
