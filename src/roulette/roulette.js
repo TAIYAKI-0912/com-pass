@@ -190,21 +190,6 @@
   }
 
   // --- レンダリング ---
-  function renderHeader() {
-    var totalCurrent = 0;
-    var totalCapacity = 0;
-
-    state.departments.forEach(function (d) {
-      totalCurrent += Math.max(0, Number(d.currentCount) || 0);
-      totalCapacity += getCapacity(d);
-    });
-
-    var totalEl = document.getElementById('total-count');
-    if (totalEl) {
-      totalEl.textContent = totalCurrent + '/' + totalCapacity + '名';
-    }
-  }
-
   function applyWheelTransform(useTransition) {
     var svg = document.getElementById('roulette-wheel-svg');
     if (!svg) return;
@@ -333,7 +318,6 @@
   }
 
   function renderAll() {
-    renderHeader();
     renderResultCard();
     renderSpinButton();
   }
@@ -451,7 +435,6 @@
       return updated;
     });
     if (hasChanges) {
-      renderHeader();
       renderResultCard();
       renderSpinButton();
     }
