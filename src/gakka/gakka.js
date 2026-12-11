@@ -18,6 +18,10 @@ let toastTimer = null;
 let unsubscribeDepartments = null;
 let pendingConfirmAction = null;
 
+function setSessionActiveState(isActive) {
+  document.body.classList.toggle("session-active", isActive);
+}
+
 function getDb() {
   return window.firebaseDb || null;
 }
@@ -276,6 +280,7 @@ function startActiveSession(dept) {
   renderListView(false);
 
   headerBadgeEl.classList.remove("hidden");
+  setSessionActiveState(true);
   setScrollMode("detail");
   hideAllViews();
   activeView.classList.remove("hidden");
@@ -313,6 +318,7 @@ function finishActiveSession() {
   activeDeptId = null;
   selectedDeptId = null;
   headerBadgeEl.classList.add("hidden");
+  setSessionActiveState(false);
   document.title = "Com-Pass";
 
   renderListView(false);
@@ -393,6 +399,7 @@ document.getElementById("detail-enroll-btn").addEventListener("click", () => {
 
 document.getElementById("finish-enroll-btn").addEventListener("click", requestFinishActiveSession);
 
+setSessionActiveState(false);
 setScrollMode("list");
 renderListView(false);
 
