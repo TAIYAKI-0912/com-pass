@@ -4,7 +4,7 @@
   // 混雑度ごとの配色・ラベル定義
   var CONGESTION_STYLES = {
     none: {
-      label: '未取得',
+      label: '',
       stroke: '#94A3B8',
       badgeBg: '#F8FAFC',
       badgeBorder: '#CBD5E1',
@@ -54,20 +54,30 @@
   };
 
   function getCongestionLevel(count, capa) {
-    if (capa <= 0 && count <= 0) return 'none';
+    if (capa <= 0 && count <= 0) {
+      return 'none';
+    }
     var percentage =
       capa <= 0 || count >= capa
         ? 100
         : Math.min(99, Math.max(0, Math.round((count / capa) * 100)));
-    if (percentage >= 90) return 'crowded';
-    if (percentage >= 60) return 'moderate';
+    if (percentage >= 80) {
+      return 'crowded';
+    }
+    if (percentage >= 50) {
+      return 'moderate';
+    }
     return 'low';
   }
 
   function setColors(el, fill, stroke) {
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     el.setAttribute('fill', fill);
-    if (stroke) el.setAttribute('stroke', stroke);
+    if (stroke) {
+      el.setAttribute('stroke', stroke);
+    }
   }
 
   function updateDepartmentView(group, count, capa) {
@@ -98,9 +108,14 @@
   }
 
   function toNonNegativeNumber(value) {
-    if (value === null || value === undefined || value === '') return 0;
+    if (value === null || value === undefined || value === '') {
+      return 0;
+    }
     var num = Number(value);
-    return Number.isFinite(num) ? Math.max(0, num) : 0;
+    if (!Number.isFinite(num)) {
+      return 0;
+    }
+    return Math.max(0, num);
   }
 
   function init() {
@@ -128,7 +143,9 @@
     }
     if (cafeModal) {
       cafeModal.addEventListener('click', function (event) {
-        if (event.target === cafeModal) cafeModal.hidden = true;
+        if (event.target === cafeModal) {
+          cafeModal.hidden = true;
+        }
       });
     }
 
@@ -142,7 +159,9 @@
       function (snapshot) {
         snapshot.forEach(function (doc) {
           var group = deptGroups[doc.id];
-          if (!group) return;
+          if (!group) {
+            return;
+          }
           var data = doc.data() || {};
           updateDepartmentView(
             group,
@@ -157,7 +176,9 @@
     );
 
     window.addEventListener('beforeunload', function () {
-      if (typeof unsubscribe === 'function') unsubscribe();
+      if (typeof unsubscribe === 'function') {
+        unsubscribe();
+      }
     });
   }
 
