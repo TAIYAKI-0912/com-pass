@@ -54,7 +54,226 @@
         <section class="map-card" aria-label="キャンパスマップ">
           <div class="map-svg-wrap">
             <svg id="floor-map-svg" viewBox="0 0 380 500" preserveAspectRatio="xMidYMid meet" role="img"
-              aria-label="3階〜7階 キャンパス 3Dフロアマップ"></svg>
+              aria-label="3階〜7階 キャンパス 3Dフロアマップ">
+              <!-- 地上影 -->
+              <polygon points="199.13,385.48 365.41,446.92 258.02,486.6 91.75,425.16" fill="#94A3B8"
+                fill-opacity="0.22" />
+
+              <!-- 3F: IT・CAD・WEBデザイン -->
+              <g>
+                <g>
+                  <polygon points="101.28,413.48 257.16,471.08 257.16,479.08 101.28,421.48" fill="#CBD5E1"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="257.16,471.08 355.88,434.6 355.88,442.6 257.16,479.08" fill="#94A3B8"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="200,377 355.88,434.6 257.16,471.08 101.28,413.48" fill="#F8FAFC" stroke="#64748B"
+                    stroke-width="1.2" stroke-linejoin="round" />
+                </g>
+                <polygon points="200,379.26 348.95,434.3 342.02,436.86 193.07,381.82" fill="#E2E8F0" stroke="#CBD5E1"
+                  stroke-width="0.8" />
+                <g data-dept="it" role="button" aria-label="3F IT学科 未取得 0/0名 詳細を見る" class="iso-interactive">
+                  <polygon data-role="box-left" points="111.67,396.48 156.7,413.12 156.7,430.12 111.67,413.48"
+                    fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-right" points="156.7,413.12 236.37,383.68 236.37,400.68 156.7,430.12"
+                    fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-top" points="191.34,367.04 236.37,383.68 156.7,413.12 111.67,396.48"
+                    fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-highlight" points="191.34,368.64 232.04,383.68 156.7,411.52 116,396.48"
+                    fill="#F8FAFC" />
+                  <path d="M 111.67 396.48 L 156.7 413.12 L 236.37 383.68" fill="none" stroke="#FFFFFF"
+                    stroke-width="1.1" stroke-opacity="0.8" stroke-linecap="round" />
+                  <rect x="151.02" y="373.08" width="46" height="29" rx="8" fill="#0F172A" fill-opacity="0.1" />
+                  <rect x="151.02" y="371.58" width="46" height="29" rx="8" fill="#FFFFFF" fill-opacity="0.94"
+                    stroke="#522E90" stroke-width="1.5" />
+                  <text x="174.02" y="383.58" text-anchor="middle" font-size="10" font-weight="800"
+                    fill="#0F172A">IT</text>
+                  <text data-role="count-text" x="174.02" y="395.58" text-anchor="middle" font-size="8.5"
+                    font-weight="700" fill="#64748B">0/0</text>
+                </g>
+                <g data-dept="cad" role="button" aria-label="3F CAD学科 未取得 0/0名 詳細を見る" class="iso-interactive">
+                  <polygon data-role="box-left" points="161.9,415.04 206.93,431.68 206.93,448.68 161.9,432.04"
+                    fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-right" points="206.93,431.68 286.6,402.24 286.6,419.24 206.93,448.68"
+                    fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-top" points="241.57,385.6 286.6,402.24 206.93,431.68 161.9,415.04"
+                    fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-highlight" points="241.57,387.2 282.27,402.24 206.93,430.08 166.23,415.04"
+                    fill="#F8FAFC" />
+                  <path d="M 161.9 415.04 L 206.93 431.68 L 286.6 402.24" fill="none" stroke="#FFFFFF"
+                    stroke-width="1.1" stroke-opacity="0.8" stroke-linecap="round" />
+                  <rect x="201.25" y="391.64" width="46" height="29" rx="8" fill="#0F172A" fill-opacity="0.1" />
+                  <rect x="201.25" y="390.14" width="46" height="29" rx="8" fill="#FFFFFF" fill-opacity="0.94"
+                    stroke="#4DB858" stroke-width="1.5" />
+                  <text x="224.25" y="402.14" text-anchor="middle" font-size="10" font-weight="800"
+                    fill="#0F172A">CAD</text>
+                  <text data-role="count-text" x="224.25" y="414.14" text-anchor="middle" font-size="8.5"
+                    font-weight="700" fill="#64748B">0/0</text>
+                </g>
+                <g data-dept="web" role="button" aria-label="3F WEBデザイン学科 未取得 0/0名 詳細を見る" class="iso-interactive">
+                  <polygon data-role="box-left" points="212.12,433.6 257.16,450.24 257.16,467.24 212.12,450.6"
+                    fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-right" points="257.16,450.24 336.83,420.8 336.83,437.8 257.16,467.24"
+                    fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-top" points="291.8,404.16 336.83,420.8 257.16,450.24 212.12,433.6"
+                    fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-highlight" points="291.8,405.76 332.5,420.8 257.16,448.64 216.45,433.6"
+                    fill="#F8FAFC" />
+                  <path d="M 212.12 433.6 L 257.16 450.24 L 336.83 420.8" fill="none" stroke="#FFFFFF"
+                    stroke-width="1.1" stroke-opacity="0.8" stroke-linecap="round" />
+                  <rect x="251.48" y="410.2" width="46" height="29" rx="8" fill="#0F172A" fill-opacity="0.1" />
+                  <rect x="251.48" y="408.7" width="46" height="29" rx="8" fill="#FFFFFF" fill-opacity="0.94"
+                    stroke="#2EB2B4" stroke-width="1.5" />
+                  <text x="274.48" y="420.7" text-anchor="middle" font-size="10" font-weight="800"
+                    fill="#0F172A">WEB</text>
+                  <text data-role="count-text" x="274.48" y="432.7" text-anchor="middle" font-size="8.5"
+                    font-weight="700" fill="#64748B">0/0</text>
+                </g>
+              </g>
+
+              <!-- 5F: カフェ -->
+              <g id="cafe-floor-btn" role="button" aria-label="5F カフェ＆ラウンジの詳細を見る" class="iso-interactive">
+                <g>
+                  <polygon points="125.52,289.52 257.16,338.16 257.16,346.16 125.52,297.52" fill="#CBD5E1"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="257.16,338.16 331.63,310.64 331.63,318.64 257.16,346.16" fill="#94A3B8"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="200,262 331.63,310.64 257.16,338.16 125.52,289.52" fill="#F8FAFC" stroke="#64748B"
+                    stroke-width="1.2" stroke-linejoin="round" />
+                </g>
+                <polygon points="193.07,269.18 310.85,312.7 255.42,333.18 137.65,289.66" fill="#F1F5F9" stroke="#CBD5E1"
+                  stroke-width="1" />
+                <g>
+                  <polygon points="180.95,268.5 217.32,281.94 217.32,290.94 180.95,277.5" fill="#64748B"
+                    stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+                  <polygon points="217.32,281.94 229.44,277.46 229.44,286.46 217.32,290.94" fill="#475569"
+                    stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+                  <polygon points="193.07,264.02 229.44,277.46 217.32,281.94 180.95,268.5" fill="#94A3B8"
+                    stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+                </g>
+                <g>
+                  <polygon points="161.03,275.86 173.15,280.34 173.15,289.34 161.03,284.86" fill="#64748B"
+                    stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+                  <polygon points="173.15,280.34 193.07,272.98 193.07,281.98 173.15,289.34" fill="#475569"
+                    stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+                  <polygon points="180.95,268.5 193.07,272.98 173.15,280.34 161.03,275.86" fill="#94A3B8"
+                    stroke="#334155" stroke-width="0.9" stroke-linejoin="round" />
+                </g>
+                <circle cx="293.53" cy="305.56" r="4.5" fill="#94A3B8" stroke="#64748B" stroke-width="1" />
+                <ellipse cx="230.31" cy="295.44" rx="7" ry="3.8" fill="#64748B" fill-opacity="0.35" />
+                <ellipse cx="230.31" cy="293.44" rx="7" ry="3.8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.1" />
+                <ellipse cx="264.08" cy="305.36" rx="7" ry="3.8" fill="#64748B" fill-opacity="0.35" />
+                <ellipse cx="264.08" cy="303.36" rx="7" ry="3.8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.1" />
+                <ellipse cx="228.58" cy="308.88" rx="7" ry="3.8" fill="#64748B" fill-opacity="0.35" />
+                <ellipse cx="228.58" cy="306.88" rx="7" ry="3.8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.1" />
+                <rect x="197.58" y="282.2" width="62" height="19" rx="9.5" fill="#475569" stroke="#E2E8F0"
+                  stroke-width="1.2" />
+                <text x="228.58" y="294.7" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">☕
+                  カフェ</text>
+              </g>
+
+              <!-- 6F: ゲーム学科 -->
+              <g>
+                <g>
+                  <polygon points="125.52,174.52 257.16,223.16 257.16,231.16 125.52,182.52" fill="#CBD5E1"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="257.16,223.16 331.63,195.64 331.63,203.64 257.16,231.16" fill="#94A3B8"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="200,147 331.63,195.64 257.16,223.16 125.52,174.52" fill="#F8FAFC" stroke="#64748B"
+                    stroke-width="1.2" stroke-linejoin="round" />
+                </g>
+                <g data-dept="game" role="button" aria-label="6F ゲーム学科 未取得 0/0名 詳細を見る" class="iso-interactive">
+                  <polygon data-role="box-left" points="139.38,157.8 253.69,200.04 253.69,218.04 139.38,175.8"
+                    fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-right" points="253.69,200.04 309.12,179.56 309.12,197.56 253.69,218.04"
+                    fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-top" points="194.8,137.32 309.12,179.56 253.69,200.04 139.38,157.8"
+                    fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-highlight" points="194.8,138.92 304.79,179.56 253.69,198.44 143.71,157.8"
+                    fill="#F8FAFC" />
+                  <path d="M 139.38 157.8 L 253.69 200.04 L 309.12 179.56" fill="none" stroke="#FFFFFF"
+                    stroke-width="1.1" stroke-opacity="0.8" stroke-linecap="round" />
+                  <rect x="163.25" y="151.68" width="122" height="38" rx="11" fill="#0F172A" fill-opacity="0.1" />
+                  <rect x="163.25" y="149.68" width="122" height="38" rx="11" fill="#FFFFFF" fill-opacity="0.94"
+                    stroke="#4169B1" stroke-width="1.6" />
+                  <text x="224.25" y="165.18" text-anchor="middle" font-size="11.5" font-weight="800"
+                    fill="#0F172A">ゲーム学科</text>
+                  <text data-role="count-text" data-suffix="名" x="198.25" y="179.18" text-anchor="middle"
+                    font-size="9.5" font-weight="700" fill="#64748B">0/0名</text>
+                  <rect data-role="badge-bg" x="228.25" y="169.68" width="46" height="13.5" rx="6.75" fill="#F8FAFC"
+                    stroke="#CBD5E1" stroke-width="1.2" />
+                  <text data-role="badge-text" x="251.25" y="179.18" text-anchor="middle" font-size="8"
+                    font-weight="700" fill="#64748B">未取得</text>
+                </g>
+              </g>
+
+              <!-- 7F: CG学科 -->
+              <g>
+                <g>
+                  <polygon points="125.52,59.52 257.16,108.16 257.16,116.16 125.52,67.52" fill="#CBD5E1"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="257.16,108.16 331.63,80.64 331.63,88.64 257.16,116.16" fill="#94A3B8"
+                    stroke="#64748B" stroke-width="1.2" stroke-linejoin="round" />
+                  <polygon points="200,32 331.63,80.64 257.16,108.16 125.52,59.52" fill="#F8FAFC" stroke="#64748B"
+                    stroke-width="1.2" stroke-linejoin="round" />
+                </g>
+                <g data-dept="cg" role="button" aria-label="7F CG学科 未取得 0/0名 詳細を見る" class="iso-interactive">
+                  <polygon data-role="box-left" points="139.38,42.8 253.69,85.04 253.69,103.04 139.38,60.8"
+                    fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-right" points="253.69,85.04 309.12,64.56 309.12,82.56 253.69,103.04"
+                    fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-top" points="194.8,22.32 309.12,64.56 253.69,85.04 139.38,42.8" fill="#F1F5F9"
+                    stroke="#94A3B8" stroke-width="1.3" stroke-linejoin="round" />
+                  <polygon data-role="box-highlight" points="194.8,23.92 304.79,64.56 253.69,83.44 143.71,42.8"
+                    fill="#F8FAFC" />
+                  <path d="M 139.38 42.8 L 253.69 85.04 L 309.12 64.56" fill="none" stroke="#FFFFFF" stroke-width="1.1"
+                    stroke-opacity="0.8" stroke-linecap="round" />
+                  <rect x="163.25" y="36.68" width="122" height="38" rx="11" fill="#0F172A" fill-opacity="0.1" />
+                  <rect x="163.25" y="34.68" width="122" height="38" rx="11" fill="#FFFFFF" fill-opacity="0.94"
+                    stroke="#F68333" stroke-width="1.6" />
+                  <text x="224.25" y="50.18" text-anchor="middle" font-size="12" font-weight="800"
+                    fill="#0F172A">CG学科</text>
+                  <text data-role="count-text" data-suffix="名" x="198.25" y="64.18" text-anchor="middle" font-size="9.5"
+                    font-weight="700" fill="#64748B">0/0名</text>
+                  <rect data-role="badge-bg" x="228.25" y="54.68" width="46" height="13.5" rx="6.75" fill="#F8FAFC"
+                    stroke="#CBD5E1" stroke-width="1.2" />
+                  <text data-role="badge-text" x="251.25" y="64.18" text-anchor="middle" font-size="8" font-weight="700"
+                    fill="#64748B">未取得</text>
+                </g>
+              </g>
+
+              <!-- 左側フロアガイド -->
+              <g>
+                <g>
+                  <line x1="76" y1="59.52" x2="121.52" y2="59.52" stroke="#94A3B8" stroke-width="1.6" />
+                  <rect x="8" y="42.52" width="68" height="34" rx="10" fill="#FFFFFF" stroke="#94A3B8"
+                    stroke-width="1.8" />
+                  <text x="42" y="59.02" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">7F</text>
+                  <text x="42" y="71.02" text-anchor="middle" font-size="8" font-weight="700" fill="#64748B">CG学科</text>
+                </g>
+                <g>
+                  <line x1="76" y1="174.52" x2="121.52" y2="174.52" stroke="#94A3B8" stroke-width="1.6" />
+                  <rect x="8" y="157.52" width="68" height="34" rx="10" fill="#FFFFFF" stroke="#94A3B8"
+                    stroke-width="1.8" />
+                  <text x="42" y="174.02" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">6F</text>
+                  <text x="42" y="186.02" text-anchor="middle" font-size="8" font-weight="700" fill="#64748B">ゲーム</text>
+                </g>
+                <g>
+                  <line x1="76" y1="289.52" x2="121.52" y2="289.52" stroke="#94A3B8" stroke-width="1.6" />
+                  <rect x="8" y="272.52" width="68" height="34" rx="10" fill="#FFFFFF" stroke="#94A3B8"
+                    stroke-width="1.8" />
+                  <text x="42" y="289.02" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">5F</text>
+                  <text x="42" y="301.02" text-anchor="middle" font-size="8" font-weight="700" fill="#64748B">カフェ</text>
+                </g>
+                <g>
+                  <line x1="76" y1="413.48" x2="97.28" y2="413.48" stroke="#94A3B8" stroke-width="1.6" />
+                  <rect x="8" y="396.48" width="68" height="34" rx="10" fill="#FFFFFF" stroke="#94A3B8"
+                    stroke-width="1.8" />
+                  <text x="42" y="412.98" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">3F</text>
+                  <text x="42" y="424.98" text-anchor="middle" font-size="7.5" font-weight="700"
+                    fill="#64748B">IT/CAD/WEB</text>
+                </g>
+              </g>
+            </svg>
           </div>
 
           <!-- 下部ガイドバー（通常時） -->
@@ -88,8 +307,8 @@
                   </svg>
                 </div>
                 <div>
-                  <h2 id="cafe-title" class="cafe-title"></h2>
-                  <p id="cafe-hours" class="cafe-hours"></p>
+                  <h2 id="cafe-title" class="cafe-title">5F キャンパスカフェ＆ラウンジ</h2>
+                  <p id="cafe-hours" class="cafe-hours">営業時間 10:00 〜 16:00</p>
                 </div>
               </div>
               <button id="cafe-close-btn" type="button" class="modal-icon-close-btn cafe-icon-close-btn"
@@ -97,8 +316,13 @@
                 ×
               </button>
             </div>
-            <p id="cafe-desc" class="cafe-desc"></p>
-            <div id="cafe-highlights" class="cafe-highlights"></div>
+            <p id="cafe-desc" class="cafe-desc">
+              体験授業の合間にほっと一息つける開放的なラウンジスペースです。無料ドリンクを飲みながら、先輩学生やスタッフに学校生活や入試の質問も気軽に相談できます。</p>
+            <div id="cafe-highlights" class="cafe-highlights">
+              <span class="cafe-chip">✦ ドリンク無料サービス</span>
+              <span class="cafe-chip">✦ 先輩学生とフリートーク</span>
+              <span class="cafe-chip">✦ 充電・Wi-Fi完備の休憩席</span>
+            </div>
           </div>
         </div>
       </div>

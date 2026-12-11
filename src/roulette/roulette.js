@@ -1,56 +1,26 @@
 (function () {
   'use strict';
 
-  var SVG_NS = 'http://www.w3.org/2000/svg';
   var GAKKA_COLLECTION = 'gakka';
   var TARGET_DEPT_IDS = { cad: true, cg: true, game: true, it: true, web: true };
-
   var SPIN_DURATION_MS = 4050;
   var REDUCED_SPIN_DURATION_MS = 150;
 
   // 学科マスタ（人数・定員は Firestore の gakka コレクションから取得）
   var DEFAULT_DEPARTMENTS = [
-    {
-      id: 'it',
-      name: 'IT学科',
-      building: '3F',
-      color: '#522E90',
-      capacity: 0,
-      currentCount: 0,
-    },
-    {
-      id: 'cad',
-      name: 'CAD学科',
-      building: '3F',
-      color: '#4DB858',
-      capacity: 0,
-      currentCount: 0,
-    },
-    {
-      id: 'web',
-      name: 'WEBデザイン学科',
-      building: '3F',
-      color: '#2EB2B4',
-      capacity: 0,
-      currentCount: 0,
-    },
-    {
-      id: 'game',
-      name: 'ゲーム学科',
-      building: '6F',
-      color: '#4169B1',
-      capacity: 0,
-      currentCount: 0,
-    },
-    {
-      id: 'cg',
-      name: 'CG学科',
-      building: '7F',
-      color: '#F68333',
-      capacity: 0,
-      currentCount: 0,
-    },
+    { id: 'it', name: 'IT学科', building: '3F', color: '#522E90', capacity: 0, currentCount: 0 },
+    { id: 'cad', name: 'CAD学科', building: '3F', color: '#4DB858', capacity: 0, currentCount: 0 },
+    { id: 'web', name: 'WEBデザイン学科', building: '3F', color: '#2EB2B4', capacity: 0, currentCount: 0 },
+    { id: 'game', name: 'ゲーム学科', building: '6F', color: '#4169B1', capacity: 0, currentCount: 0 },
+    { id: 'cg', name: 'CG学科', building: '7F', color: '#F68333', capacity: 0, currentCount: 0 },
   ];
+
+  var CONGESTION_LEVELS = {
+    none: { label: '未取得', badgeClass: 'badge-none' },
+    low: { label: '空き', badgeClass: 'badge-low' },
+    moderate: { label: 'やや混雑', badgeClass: 'badge-moderate' },
+    crowded: { label: '混雑', badgeClass: 'badge-crowded' },
+  };
 
   var state = {
     departments: DEFAULT_DEPARTMENTS.map(function (d) {
@@ -63,7 +33,7 @@
 
   var spinTimerId = null;
 
-  // --- 混雑度計算（meter_map と共通） ---
+  // --- 混雑度計算 ---
   function getCapacity(dept) {
     return Math.max(0, Number(dept.capacity) || 0);
   }
@@ -72,114 +42,27 @@
     var capacity = getCapacity(dept);
     var current = Math.max(0, Number(dept.currentCount) || 0);
 
+    var level = 'low';
+    var percentage = 0;
     if (capacity <= 0 && current <= 0) {
-      return {
-        capacity: 0,
-        percentage: 0,
-        level: 'none',
-        label: '未取得',
-        badgeClass: 'badge-none',
-      };
+      level = 'none';
+    } else {
+      percentage =
+        capacity <= 0 || current >= capacity
+          ? 100
+          : Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
+      if (percentage >= 90) level = 'crowded';
+      else if (percentage >= 60) level = 'moderate';
     }
 
-    var percentage =
-      capacity <= 0 || current >= capacity
-        ? 100
-        : Math.min(99, Math.max(0, Math.round((current / capacity) * 100)));
-
-    if (percentage >= 90) {
-      return {
-        capacity: capacity,
-        percentage: percentage,
-        level: 'crowded',
-        label: '混雑',
-        badgeClass: 'badge-crowded',
-      };
-    }
-
-    if (percentage >= 60) {
-      return {
-        capacity: capacity,
-        percentage: percentage,
-        level: 'moderate',
-        label: 'やや混雑',
-        badgeClass: 'badge-moderate',
-      };
-    }
-
+    var meta = CONGESTION_LEVELS[level];
     return {
       capacity: capacity,
       percentage: percentage,
-      level: 'low',
-      label: '空き',
-      badgeClass: 'badge-low',
+      level: level,
+      label: meta.label,
+      badgeClass: meta.badgeClass,
     };
-  }
-
-  // --- SVG・DOM ヘルパ ---
-  function svgEl(tag, attrs, text) {
-    var el = document.createElementNS(SVG_NS, tag);
-    if (attrs) {
-      Object.keys(attrs).forEach(function (key) {
-        if (attrs[key] !== undefined && attrs[key] !== null) {
-          el.setAttribute(key, String(attrs[key]));
-        }
-      });
-    }
-    if (text !== undefined) {
-      el.textContent = String(text);
-    }
-    return el;
-  }
-
-  function createIconSvg(paths, viewBox) {
-    var svg = svgEl('svg', {
-      viewBox: viewBox || '0 0 24 24',
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': 2.2,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-      'aria-hidden': 'true',
-    });
-    paths.forEach(function (item) {
-      svg.appendChild(svgEl(item.tag, item.attrs));
-    });
-    return svg;
-  }
-
-  function createSparklesIcon() {
-    return createIconSvg([
-      {
-        tag: 'path',
-        attrs: {
-          d: 'M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z',
-        },
-      },
-      { tag: 'path', attrs: { d: 'M20 3v4' } },
-      { tag: 'path', attrs: { d: 'M22 5h-4' } },
-      { tag: 'path', attrs: { d: 'M4 17v2' } },
-      { tag: 'path', attrs: { d: 'M5 18H3' } },
-    ]);
-  }
-
-  function createMapPinIcon() {
-    return createIconSvg([
-      {
-        tag: 'path',
-        attrs: {
-          d: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0',
-        },
-      },
-      { tag: 'circle', attrs: { cx: 12, cy: 10, r: 3 } },
-    ]);
-  }
-
-  function createArrowRightIcon() {
-    return createIconSvg([
-      { tag: 'path', attrs: { d: 'M5 12h14' } },
-      { tag: 'path', attrs: { d: 'm12 5 7 7-7 7' } },
-    ]);
   }
 
   function prefersReducedMotion() {
@@ -189,7 +72,7 @@
     );
   }
 
-  // --- レンダリング ---
+  // --- レンダリング（HTML要素の表示切替と文字・色更新のみ） ---
   function applyWheelTransform(useTransition) {
     var svg = document.getElementById('roulette-wheel-svg');
     if (!svg) return;
@@ -203,108 +86,55 @@
 
   function findSelectedDepartment() {
     if (!state.selectedDepartmentId) return null;
-    for (var i = 0; i < state.departments.length; i++) {
-      if (state.departments[i].id === state.selectedDepartmentId) {
-        return state.departments[i];
-      }
-    }
-    return null;
+    return (
+      state.departments.find(function (d) {
+        return d.id === state.selectedDepartmentId;
+      }) || null
+    );
   }
 
   function renderResultCard() {
     var card = document.getElementById('result-card');
-    if (!card) return;
-
-    while (card.firstChild) {
-      card.removeChild(card.firstChild);
-    }
+    var placeholderEl = document.getElementById('result-placeholder');
+    var spinningEl = document.getElementById('result-spinning');
+    var resultMainEl = document.getElementById('result-main');
+    var detailBtnEl = document.getElementById('result-detail-btn');
+    if (!card || !placeholderEl || !spinningEl || !resultMainEl || !detailBtnEl) return;
 
     var selectedDept = findSelectedDepartment();
+    var showResult = Boolean(selectedDept && !state.isSpinning);
 
-    if (selectedDept && !state.isSpinning) {
+    card.classList.toggle('is-result', showResult);
+    placeholderEl.hidden = state.isSpinning || showResult;
+    spinningEl.hidden = !state.isSpinning;
+    resultMainEl.hidden = !showResult;
+    detailBtnEl.hidden = !showResult;
+
+    if (showResult) {
       var info = getCongestionInfo(selectedDept);
-      card.classList.add('is-result');
+      document.getElementById('result-accent').style.backgroundColor = selectedDept.color;
+      document.getElementById('result-building-text').textContent = selectedDept.building || '';
+      document.getElementById('result-dept-name').textContent = selectedDept.name;
 
-      var main = document.createElement('div');
-      main.className = 'result-main';
-
-      var accent = document.createElement('span');
-      accent.className = 'result-accent';
-      accent.style.backgroundColor = selectedDept.color;
-      main.appendChild(accent);
-
-      var infoWrap = document.createElement('div');
-      infoWrap.className = 'result-info';
-
-      var meta = document.createElement('div');
-      meta.className = 'result-meta';
-
-      var building = document.createElement('span');
-      building.className = 'result-building';
-      building.appendChild(createMapPinIcon());
-      building.appendChild(document.createTextNode(selectedDept.building || ''));
-      meta.appendChild(building);
-
-      infoWrap.appendChild(meta);
-
-      var deptRow = document.createElement('div');
-      deptRow.className = 'result-dept-row';
-
-      var deptName = document.createElement('h3');
-      deptName.className = 'result-dept-name';
-      deptName.textContent = selectedDept.name;
-      deptRow.appendChild(deptName);
-
-      var badge = document.createElement('span');
-      badge.className = 'congestion-badge ' + info.badgeClass;
-      badge.textContent = info.label + ' ' + selectedDept.currentCount + '/' + info.capacity;
-      deptRow.appendChild(badge);
-
-      infoWrap.appendChild(deptRow);
-      main.appendChild(infoWrap);
-      card.appendChild(main);
-
-      var detailBtn = document.createElement('button');
-      detailBtn.type = 'button';
-      detailBtn.className = 'detail-btn';
-      detailBtn.appendChild(document.createTextNode('詳細へ'));
-      detailBtn.appendChild(createArrowRightIcon());
-      detailBtn.addEventListener('click', function () {
-        if (typeof api.onSelectDepartment === 'function') {
-          api.onSelectDepartment(selectedDept, info);
-        }
-      });
-      card.appendChild(detailBtn);
+      var badgeEl = document.getElementById('result-badge');
+      badgeEl.className = 'congestion-badge ' + info.badgeClass;
+      badgeEl.textContent = info.label + ' ' + selectedDept.currentCount + '/' + info.capacity;
       return;
     }
 
-    card.classList.remove('is-result');
-
-    if (state.isSpinning) {
-      var spinningText = document.createElement('p');
-      spinningText.className = 'result-spinning';
-      spinningText.appendChild(createSparklesIcon());
-      spinningText.appendChild(
-        document.createTextNode('抽選中... どの学科が出るかお楽しみに！'),
-      );
-      card.appendChild(spinningText);
-      return;
+    if (!state.isSpinning) {
+      if (state.departments.length === 0) {
+        placeholderEl.textContent = '現在選択できる学科がありません';
+      } else if (
+        state.departments.every(function (d) {
+          return getCongestionInfo(d).level === 'none';
+        })
+      ) {
+        placeholderEl.textContent = '混雑状況のデータを取得中です';
+      } else {
+        placeholderEl.textContent = '下のボタンでルーレットを開始';
+      }
     }
-
-    var placeholder = document.createElement('p');
-    placeholder.className = 'result-placeholder';
-    if (state.departments.length === 0) {
-      placeholder.textContent = '現在選択できる学科がありません';
-    } else if (
-      state.departments.every(function (d) {
-        return getCongestionInfo(d).level === 'none';
-      })
-    ) {
-      placeholder.textContent = '混雑状況のデータを取得中です';
-    } else {
-      placeholder.textContent = '下のボタンでルーレットを開始';
-    }
-    card.appendChild(placeholder);
   }
 
   function renderSpinButton() {
@@ -376,8 +206,7 @@
     state.rotation = nextRotation;
 
     applyWheelTransform(true);
-    renderResultCard();
-    renderSpinButton();
+    renderAll();
 
     if (spinTimerId !== null) {
       window.clearTimeout(spinTimerId);
@@ -388,22 +217,16 @@
       state.isSpinning = false;
       state.selectedDepartmentId = pickedDept.id;
       spinTimerId = null;
-
-      renderResultCard();
-      renderSpinButton();
+      renderAll();
     }, duration);
   }
 
   // --- 外部連携用公開API ---
   var api = {
     spin: spin,
-    // 実環境ではここを学科詳細ページへの遷移処理に差し替え可能
     onSelectDepartment: function (dept) {
-      alert(
-        '「' +
-        dept.name +
-        '」の詳細画面への遷移は未実装です（roulette.js の CampusRoulette.onSelectDepartment で差し替え可能）',
-      );
+      if (!dept || !dept.id) return;
+      window.location.href = '../gakka/gakka.html?dept=' + encodeURIComponent(dept.id);
     },
   };
 
@@ -435,8 +258,7 @@
       return updated;
     });
     if (hasChanges) {
-      renderResultCard();
-      renderSpinButton();
+      renderAll();
     }
   }
 
@@ -474,6 +296,16 @@
     var spinBtn = document.getElementById('spin-btn');
     if (spinBtn) {
       spinBtn.addEventListener('click', spin);
+    }
+
+    var detailBtn = document.getElementById('result-detail-btn');
+    if (detailBtn) {
+      detailBtn.addEventListener('click', function () {
+        var selectedDept = findSelectedDepartment();
+        if (selectedDept && typeof api.onSelectDepartment === 'function') {
+          api.onSelectDepartment(selectedDept, getCongestionInfo(selectedDept));
+        }
+      });
     }
 
     window.addEventListener('beforeunload', function () {
